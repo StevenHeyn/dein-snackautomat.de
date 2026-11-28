@@ -43,7 +43,8 @@ const knownSources={
  "region":"Regionale Landingpage",
  "versorgung":"Mitarbeiter- und Besucherversorgung",
  "berater":"Geführter Automatenberater",
- "wirtschaftlichkeit":"Wirtschaftlichkeitsrechner"
+ "wirtschaftlichkeit":"Wirtschaftlichkeitsrechner",
+ "spiralplaner":"Spiralkonfigurator"
 };
 const source=(query.get("quelle")||"").toLowerCase().slice(0,40);
 let leadOrigin=knownSources[source]||"Kontaktseite direkt";
@@ -118,6 +119,17 @@ if(requestedLocationReport){
  messageField.value="Standortanalyse für einen 24/7-Automatenkiosk:\n"+report+"\n\nIch möchte meine Standortplanung unverbindlich besprechen.";
  form.elements.namedItem("subject").value="B2B-Anfrage: 24/7-Kiosk Standortcheck";
  const topicField=form.elements.namedItem("thema");topicField.value="Sonstige Anfrage";
+}
+if(query.get("spiralplan_ref")==="1"){
+ try{
+  const plan=sessionStorage.getItem("dein-snackautomat-spiralplan-anfrage");
+  if(plan){
+   form.elements.namedItem("thema").value="Snackautomat";
+   form.elements.namedItem("nachricht").value=("Meine geplante Spiralenbelegung:\n"+plan+"\n\nBitte prüfen Sie die technische Machbarkeit für das gewählte Modell. Die vollständige JSON-Datei kann ich bei Bedarf ergänzen.").slice(0,3950);
+   form.elements.namedItem("subject").value="B2B-Anfrage: Spiralkonfigurator";
+   form.elements.namedItem("anfrage_herkunft").value="Spiralkonfigurator";
+  }
+ }catch(_){/* Browser-Speicherung kann deaktiviert sein. */}
 }
 const statusEl=document.getElementById("hinweis");
 const submitButton=document.getElementById("absenden");
