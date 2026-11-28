@@ -8,7 +8,7 @@
  };
  const types={empty:"Leer", "single-right":"Einzelspirale rechts", "single-left":"Einzelspirale links",double:"Doppelspirale"};
  const KEY="dein-snackautomat-spiralplan-v1";
- const fresh=()=>({version:1,manufacturer:"SandenVendo",model:"G-Snack SM6",project:"",rows:5,cols:6,cells:{}});
+ const fresh=()=>({version:1,manufacturer:"SandenVendo",model:"Freie Planung",project:"",rows:5,cols:6,cells:{}});
  let state=fresh(),selected=null;
  const maxRows=8,maxCols=12;
  const value=(v,def)=>Number.isFinite(Number(v))?Number(v):def;
@@ -80,7 +80,7 @@
   }
   $("count").textContent=used+" belegte Auswahlen";
   $("capacity").textContent=occupied+" von "+(state.rows*state.cols)+" Plätzen reserviert";
-  $("summary-text").textContent=summary();
+  $("summary-text").textContent=summary();$("print-summary-text").textContent=summary();
  }
  function select(r,c){
   selected=[r,c];const item=cell(r,c);$("editor-fields").disabled=false;
