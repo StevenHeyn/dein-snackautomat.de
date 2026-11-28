@@ -7,6 +7,9 @@
   "Anderer Hersteller":["Freie Planung"]
  };
  const types={empty:"Leer", "single-right":"Einzelspirale rechts", "single-left":"Einzelspirale links",double:"Doppelspirale"};
+ const availableSizes=["18.50","25","30","35","40","45","55","65","77","85","95","105"];
+ const normalizeSize=x=>{const v=String(x??"").trim().replace(",",".");return availableSizes.includes(v)?v:""};
+ const formattedSize=x=>x==="18.50"?"18.50":x;
  const KEY="dein-snackautomat-spiralplan-v1";
  const fresh=()=>({version:1,manufacturer:"SandenVendo",model:"Freie Planung",project:"",rows:5,cols:6,cells:{}});
  let state=fresh(),selected=null;
@@ -16,7 +19,7 @@
  const safe=(v,max=160)=>String(v==null?"":v).slice(0,max).replace(/[\u0000-\u001f]/g," ").trim();
  const uid=(row,col)=>row+"-"+col;
  const display=(row,col)=>String.fromCharCode(65+row)+(col+1);
- const cell=(row,col)=>state.cells[uid(row,col)]||{type:"empty",product:"",category:"",price:"",quantity:"",notes:""};
+ const cell=(row,col)=>state.cells[uid(row,col)]||{type:"empty",size:"",product:"",category:"",price:"",quantity:"",notes:""};
  const getMaster=(row,col)=>{
   if(col>0 && cell(row,col-1).type==="double")return [row,col-1];
   return [row,col];
@@ -40,7 +43,7 @@
    for(let r=0;r<x.rows;r++)for(let c=0;c<x.cols;c++){
     const v=obj.cells[uid(r,c)];if(!v||!["single-right","single-left","double"].includes(v.type))continue;
     if(v.type==="double"&&(c===x.cols-1||x.cells[uid(r,c+1)]?.type))continue;
-    const o={type:v.type,product:safe(v.product,90),category:safe(v.category,60),
+    const o={type:v.type,size:normalizeSize(v.size),product:safe(v.product,90),category:safe(v.category,60),
     price:v.price===""?"":String(clamp(Math.round(value(v.price,0)*100),0,999900)/100),quantity:v.quantity===""?"":String(clamp(v.quantity,1,999)),notes:safe(v.notes,160)};
     x.cells[uid(r,c)]=o;
     if(o.type==="double"){x.cells[uid(r,c+1)]={type:"reserved"};c++}
@@ -69,9 +72,9 @@
     const icon=linked?"↔":item.type==="double"?"↺↻":item.type==="single-left"?"↺":item.type==="single-right"?"↻":"◌";
     const code=display(r,c);
     const content=linked?"Doppelplatz":item.product||("Platz "+code);
-    button.setAttribute("aria-label",code+": "+(linked?"zur Doppelspirale "+display(rr,cc):types[item.type]||"Leer")+(item.product?", "+item.product:""));
+    button.setAttribute("aria-label",code+": "+(linked?"zur Doppelspirale "+display(rr,cc):types[item.type]||"Leer")+(item.size?", Größe "+formattedSize(item.size):"")+(item.product?", "+item.product:""));
     const add=(className,txt)=>{const span=document.createElement("span");span.className=className;span.textContent=txt;button.append(span)};
-    add("position",code);add("spiral-icon",icon);add("item-name",content);add("slot-price",linked?"":item.price!==""?Number(item.price).toLocaleString("de-DE",{style:"currency",currency:"EUR"}):"");
+    add("position",code);add("spiral-icon",icon);if(!linked&&item.size)add("size-tag","Gr. "+formattedSize(item.size));add("item-name",content);add("slot-price",linked?"":item.price!==""?Number(item.price).toLocaleString("de-DE",{style:"currency",currency:"EUR"}):"");
     button.addEventListener("click",()=>select(rr,cc));shelf.append(button);
     if(item.type!=="empty"&&item.type!=="reserved")used++;
     if(item.type!=="empty")occupied++;
@@ -85,13 +88,15 @@
  function select(r,c){
   selected=[r,c];const item=cell(r,c);$("editor-fields").disabled=false;
   $("current").textContent="Auswahl "+display(r,c)+(item.type==="double"?" + "+display(r,c+1):"");
-  $("spiral-type").value=item.type;$("product-name").value=item.product||"";$("category").value=item.category||"";
+  $("spiral-type").value=item.type;document.querySelectorAll('input[name="spiral-size"]').forEach(el=>el.checked=el.value===item.size);$("product-name").value=item.product||"";$("category").value=item.category||"";
   $("price").value=item.price||"";$("quantity").value=item.quantity||"";$("notes").value=item.notes||"";
   render();
  }
  function apply(event){
   event.preventDefault();if(!selected)return;
   const [r,c]=selected,type=$("spiral-type").value,key=uid(r,c),old=cell(r,c);
+  const size=normalizeSize(document.querySelector('input[name="spiral-size"]:checked')?.value);
+  if(type!=="empty"&&!size){$("status").textContent="Bitte eine Spiralgröße auswählen.";document.querySelector('input[name="spiral-size"]')?.focus();return}
   if(type==="double"){
    if(c===state.cols-1){$("status").textContent="Eine Doppelspirale benötigt einen freien Platz direkt rechts. Bitte einen früheren Platz auswählen.";return}
    const next=cell(r,c+1);
@@ -101,7 +106,7 @@
   const price=$("price").value,qty=$("quantity").value;
   if(type==="empty"){delete state.cells[key]}
   else{
-   state.cells[key]={type,product:safe($("product-name").value,90),category:safe($("category").value,60),
+   state.cells[key]={type,size,product:safe($("product-name").value,90),category:safe($("category").value,60),
     price:price===""?"":String(Math.round(Number(price)*100)/100),quantity:qty===""?"":String(clamp(qty,1,999)),
     notes:safe($("notes").value,160)};
    if(type==="double")state.cells[uid(r,c+1)]={type:"reserved"};
@@ -110,13 +115,13 @@
  }
  function compactRows(){
   const rows=[];
-  for(let r=0;r<state.rows;r++)for(let c=0;c<state.cols;c++){const item=cell(r,c);if(!["empty","reserved"].includes(item.type))rows.push([display(r,c),item.type==="double"?display(r,c)+"+"+display(r,c+1):display(r,c),types[item.type],item.product||"ohne Produkt",item.category,item.price,item.quantity,item.notes])}
+  for(let r=0;r<state.rows;r++)for(let c=0;c<state.cols;c++){const item=cell(r,c);if(!["empty","reserved"].includes(item.type))rows.push([display(r,c),item.type==="double"?display(r,c)+"+"+display(r,c+1):display(r,c),types[item.type],item.product||"ohne Produkt",item.category,item.price,item.quantity,item.notes,item.size||"nicht angegeben"])}
   return rows;
  }
  function summary(){
   const header=["Spiralplan (Entwurf)","Projekt: "+(state.project||"unbenannt"),"Automat: "+state.manufacturer+" / "+state.model,"Raster: "+state.rows+" Ebenen x "+state.cols+" Plätze","Belegung und Auswahlpositionen sind vor Einbau technisch zu prüfen.",""];
   const rows=compactRows();if(!rows.length)header.push("Noch keine Auswahlen belegt.");
-  for(const row of rows){header.push(row[1]+" | "+row[2]+" | "+row[3]+(row[5]!==""?" | "+row[5]+" EUR":"")+(row[6]!==""?" | "+row[6]+" Stk.":"")+(row[7]?" | "+row[7]:""))}
+  for(const row of rows){header.push(row[1]+" | "+row[2]+" | Größe "+formattedSize(row[8])+" | "+row[3]+(row[5]!==""?" | "+row[5]+" EUR":"")+(row[6]!==""?" | "+row[6]+" Stk.":"")+(row[7]?" | "+row[7]:""))}
   return header.join("\n");
  }
  function refreshLayout(){
