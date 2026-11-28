@@ -6,7 +6,9 @@
   Necta:["Melodia","Swing","Concerto","Opera Touch","Anderes Necta-Modell","Freie Planung"],
   "Anderer Hersteller":["Freie Planung"]
  };
- const types={empty:"Leer", "single-right":"Einzelspirale rechts", "single-left":"Einzelspirale links",double:"Doppelspirale"};
+ const types={empty:"Leer", "single-right":"Einzelspirale rechts", "single-left":"Einzelspirale links",double:"Doppelspirale",belt:"Laufbandpaar (2 Laufbänder)"};
+ const width=t=>t==="belt"?3:t==="double"?2:1;
+ const spiral=t=>["single-right","single-left","double"].includes(t);;
  const availableSizes=["18.50","25","30","35","40","45","55","65","77","85","95","105"];
  const normalizeSize=x=>{const v=String(x??"").trim().replace(",",".");return availableSizes.includes(v)?v:""};
  const formattedSize=x=>x==="18.50"?"18.50":x;
@@ -21,7 +23,7 @@
  const display=(row,col)=>String.fromCharCode(65+row)+(col+1);
  const cell=(row,col)=>state.cells[uid(row,col)]||{type:"empty",size:"",product:"",category:"",price:"",quantity:"",notes:""};
  const getMaster=(row,col)=>{
-  if(col>0 && cell(row,col-1).type==="double")return [row,col-1];
+  if(cell(row,col).type==="reserved"){for(let i=1;i<=2&&col>=i;i++){const t=cell(row,col-i).type;if(t!=="reserved"&&width(t)>i)return [row,col-i]}}
   return [row,col];
  };
  function setOptions(){
@@ -41,12 +43,12 @@
   x.project=safe(obj.project,80);x.rows=clamp(obj.rows,3,maxRows);x.cols=clamp(obj.cols,3,maxCols);
   if(obj.cells&&typeof obj.cells==="object"){
    for(let r=0;r<x.rows;r++)for(let c=0;c<x.cols;c++){
-    const v=obj.cells[uid(r,c)];if(!v||!["single-right","single-left","double"].includes(v.type))continue;
-    if(v.type==="double"&&(c===x.cols-1||x.cells[uid(r,c+1)]?.type))continue;
-    const o={type:v.type,size:normalizeSize(v.size),product:safe(v.product,90),category:safe(v.category,60),
+    const v=obj.cells[uid(r,c)];if(!v||!["single-right","single-left","double","belt"].includes(v.type))continue;
+    if(c+width(v.type)>x.cols)continue;
+    const o={type:v.type,size:spiral(v.type)?normalizeSize(v.size):"",canSupport:spiral(v.type)&&v.canSupport===true,secondProduct:safe(v.secondProduct,90),secondPrice:safe(v.secondPrice,12),secondQuantity:safe(v.secondQuantity,8),product:safe(v.product,90),category:safe(v.category,60),
     price:v.price===""?"":String(clamp(Math.round(value(v.price,0)*100),0,999900)/100),quantity:v.quantity===""?"":String(clamp(v.quantity,1,999)),notes:safe(v.notes,160)};
     x.cells[uid(r,c)]=o;
-    if(o.type==="double"){x.cells[uid(r,c+1)]={type:"reserved"};c++}
+    for(let i=1;i<width(o.type);i++)x.cells[uid(r,c+i)]={type:"reserved"};c+=width(o.type)-1;
    }
   }
   return x;
@@ -69,14 +71,14 @@
     const [rr,cc]=getMaster(r,c);
     if(selected&&selected[0]===rr&&selected[1]===cc)button.classList.add("selected");
     button.setAttribute("aria-pressed",String(!!selected&&selected[0]===rr&&selected[1]===cc));
-    const icon=linked?"↔":item.type==="double"?"↺↻":item.type==="single-left"?"↺":item.type==="single-right"?"↻":"◌";
+    const icon=linked?"↔":item.type==="belt"?"▰ ▰":item.type==="double"?"↺↻":item.type==="single-left"?"↺":item.type==="single-right"?"↻":"◌";
     const code=display(r,c);
-    const content=linked?"Doppelplatz":item.product||("Platz "+code);
-    button.setAttribute("aria-label",code+": "+(linked?"zur Doppelspirale "+display(rr,cc):types[item.type]||"Leer")+(item.size?", Größe "+formattedSize(item.size):"")+(item.product?", "+item.product:""));
+    const master=cell(rr,cc);const content=linked?(master.type==="belt"?"Laufbandplatz":"Doppelplatz"):item.type==="belt"?(item.product||"Band 1")+" / "+(item.secondProduct||"Band 2"):item.product||("Platz "+code);
+    button.setAttribute("aria-label",code+": "+(linked?"zur Belegung "+display(rr,cc):types[item.type]||"Leer")+(item.size?", Größe "+formattedSize(item.size):"")+(item.product?", "+item.product:""));
     const add=(className,txt)=>{const span=document.createElement("span");span.className=className;span.textContent=txt;button.append(span)};
-    add("position",code);add("spiral-icon",icon);if(!linked&&item.size)add("size-tag","Gr. "+formattedSize(item.size));add("item-name",content);add("slot-price",linked?"":item.price!==""?Number(item.price).toLocaleString("de-DE",{style:"currency",currency:"EUR"}):"");
+    add("position",code);add("spiral-icon",icon);if(!linked&&item.size)add("size-tag","Gr. "+formattedSize(item.size));if(!linked&&item.canSupport)add("size-tag","Can Support");add("item-name",content);add("slot-price",linked?"":item.price!==""?Number(item.price).toLocaleString("de-DE",{style:"currency",currency:"EUR"}):"");
     button.addEventListener("click",()=>select(rr,cc));shelf.append(button);
-    if(item.type!=="empty"&&item.type!=="reserved")used++;
+    if(item.type!=="empty"&&item.type!=="reserved")used+=item.type==="belt"?2:1;
     if(item.type!=="empty")occupied++;
    }
    area.append(shelf);
@@ -87,41 +89,39 @@
  }
  function select(r,c){
   selected=[r,c];const item=cell(r,c);$("editor-fields").disabled=false;
-  $("current").textContent="Auswahl "+display(r,c)+(item.type==="double"?" + "+display(r,c+1):"");
+  $("current").textContent="Auswahl "+display(r,c)+(width(item.type)>1?" bis "+display(r,c+width(item.type)-1):"");
   $("spiral-type").value=item.type;document.querySelectorAll('input[name="spiral-size"]').forEach(el=>el.checked=el.value===item.size);$("product-name").value=item.product||"";$("category").value=item.category||"";
   $("price").value=item.price||"";$("quantity").value=item.quantity||"";$("notes").value=item.notes||"";
-  render();
+  if($("can-support")){$("can-support").checked=!!item.canSupport;$("second-product").value=item.secondProduct||"";$("second-price").value=item.secondPrice||"";$("second-quantity").value=item.secondQuantity||"";editorMode()}render();
  }
+ function editorMode(){const t=$("spiral-type").value;document.querySelector(".spiral-size-section").hidden=!spiral(t);if($("can-support")){$("can-support").disabled=!spiral(t);$("belt-fields").hidden=t!=="belt";$("belt-fields").disabled=t!=="belt"}}
  function apply(event){
   event.preventDefault();if(!selected)return;
   const [r,c]=selected,type=$("spiral-type").value,key=uid(r,c),old=cell(r,c);
   const size=normalizeSize(document.querySelector('input[name="spiral-size"]:checked')?.value);
-  if(type!=="empty"&&!size){$("status").textContent="Bitte eine Spiralgröße auswählen.";document.querySelector('input[name="spiral-size"]')?.focus();return}
-  if(type==="double"){
-   if(c===state.cols-1){$("status").textContent="Eine Doppelspirale benötigt einen freien Platz direkt rechts. Bitte einen früheren Platz auswählen.";return}
-   const next=cell(r,c+1);
-   if(next.type!=="empty"&&!(old.type==="double"&&next.type==="reserved")){$("status").textContent="Der rechte Platz ist bereits belegt. Bitte zuerst freigeben.";return}
-  }
-  if(old.type==="double")delete state.cells[uid(r,c+1)];
+  if(spiral(type)&&!size){$("status").textContent="Bitte eine Spiralgröße auswählen.";document.querySelector('input[name="spiral-size"]')?.focus();return}
+  if(c+width(type)>state.cols){$("status").textContent="Diese Belegung benötigt "+width(type)+" zusammenhängende Spiralplätze.";return}
+  for(let i=1;i<width(type);i++){const next=cell(r,c+i);if(next.type!=="empty"&&!(i<width(old.type)&&next.type==="reserved")){$("status").textContent="Ein benötigter Nachbarplatz ist bereits belegt. Bitte zuerst freigeben.";return}}
+  for(let i=1;i<width(old.type);i++)delete state.cells[uid(r,c+i)];
   const price=$("price").value,qty=$("quantity").value;
   if(type==="empty"){delete state.cells[key]}
   else{
-   state.cells[key]={type,size,product:safe($("product-name").value,90),category:safe($("category").value,60),
+   state.cells[key]={type,size:spiral(type)?size:"",canSupport:spiral(type)&&!!$("can-support")?.checked,secondProduct:type==="belt"?safe($("second-product")?.value,90):"",secondPrice:type==="belt"?safe($("second-price")?.value,12):"",secondQuantity:type==="belt"?safe($("second-quantity")?.value,8):"",product:safe($("product-name").value,90),category:safe($("category").value,60),
     price:price===""?"":String(Math.round(Number(price)*100)/100),quantity:qty===""?"":String(clamp(qty,1,999)),
     notes:safe($("notes").value,160)};
-   if(type==="double")state.cells[uid(r,c+1)]={type:"reserved"};
+   for(let i=1;i<width(type);i++)state.cells[uid(r,c+i)]={type:"reserved"};
   }
   $("status").textContent="Auswahl "+display(r,c)+" gespeichert.";persist();select(r,c);
  }
  function compactRows(){
   const rows=[];
-  for(let r=0;r<state.rows;r++)for(let c=0;c<state.cols;c++){const item=cell(r,c);if(!["empty","reserved"].includes(item.type))rows.push([display(r,c),item.type==="double"?display(r,c)+"+"+display(r,c+1):display(r,c),types[item.type],item.product||"ohne Produkt",item.category,item.price,item.quantity,item.notes,item.size||"nicht angegeben"])}
+  for(let r=0;r<state.rows;r++)for(let c=0;c<state.cols;c++){const item=cell(r,c);if(!["empty","reserved"].includes(item.type))rows.push([display(r,c),width(item.type)>1?display(r,c)+"–"+display(r,c+width(item.type)-1):display(r,c),types[item.type]+(item.canSupport?" + Can Support":""),item.type==="belt"?"Band 1: "+(item.product||"ohne Produkt")+" / Band 2: "+(item.secondProduct||"ohne Produkt")+(item.secondPrice?" ("+item.secondPrice+" EUR)":"")+(item.secondQuantity?" ("+item.secondQuantity+" Stk.)":""):item.product||"ohne Produkt",item.category,item.price,item.quantity,item.notes,item.size||"nicht angegeben"])}
   return rows;
  }
  function summary(){
   const header=["Spiralplan (Entwurf)","Projekt: "+(state.project||"unbenannt"),"Automat: "+state.manufacturer+" / "+state.model,"Raster: "+state.rows+" Ebenen x "+state.cols+" Plätze","Belegung und Auswahlpositionen sind vor Einbau technisch zu prüfen.",""];
   const rows=compactRows();if(!rows.length)header.push("Noch keine Auswahlen belegt.");
-  for(const row of rows){header.push(row[1]+" | "+row[2]+" | Größe "+formattedSize(row[8])+" | "+row[3]+(row[5]!==""?" | "+row[5]+" EUR":"")+(row[6]!==""?" | "+row[6]+" Stk.":"")+(row[7]?" | "+row[7]:""))}
+  for(const row of rows){header.push(row[1]+" | "+row[2]+(row[2].startsWith("Laufband")?" | 3 Spiralplätze":" | Größe "+formattedSize(row[8]))+" | "+row[3]+(row[5]!==""?" | "+row[5]+" EUR":"")+(row[6]!==""?" | "+row[6]+" Stk.":"")+(row[7]?" | "+row[7]:""))}
   return header.join("\n");
  }
  function refreshLayout(){
@@ -166,6 +166,7 @@
  $("model").addEventListener("change",()=>{state.model=$("model").value;persist();render()});
  ["rows","cols"].forEach(id=>$(id).addEventListener("change",refreshLayout));
  $("project").addEventListener("input",()=>{state.project=safe($("project").value,80);persist();$("summary-text").textContent=summary()});
+ $("spiral-type").addEventListener("change",editorMode);
  $("edit-form").addEventListener("submit",apply);
  $("download").addEventListener("click",saveFile);
  $("print").addEventListener("click",()=>window.print());
