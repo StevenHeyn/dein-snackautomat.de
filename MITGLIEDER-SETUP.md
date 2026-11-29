@@ -1,6 +1,6 @@
 # Mitgliederbereich
 
-Die Website verwendet das Supabase-Projekt der Vending Academy für Anmeldung und E-Mail-Bestätigung. Die Mitgliedschaft ist eine eigene Berechtigung. Bestehende Academy-Konten können einen Einladungscode im Mitgliederbereich einlösen. Die Academy-Kursberechtigungen werden unabhängig verwaltet.
+Der Mitgliederbereich verwendet das Projekt dein-snackautomat-mitglieder für Anmeldung, E-Mail-Bestätigung und geschützte Inhalte. Hinterlege nur den Publishable Key in `mitglieder-config.js`. Die Vending Academy hat ihre eigene Website-Konfiguration.
 
 ## Gemeinsamen Einladungscode wechseln
 
@@ -28,3 +28,5 @@ Mitgliedschaften lassen sich über `public.site_members` verwalten. Durch das En
 Die öffentlichen HTML-Dateien für die Werkzeuge und Wissensartikel prüfen die Sitzung. Die vollständigen Seiten werden unter ihrem jeweiligen URL-Pfad in `public.member_pages` gepflegt und über Row Level Security an Mitglieder ausgeliefert. Neue geschützte Seiten benötigen eine öffentliche Anmeldeseite am gewünschten Pfad sowie den Inhaltseintrag in Supabase. Veröffentlichte Quelltexte aus früheren GitHub-Versionen bleiben in der öffentlichen Historie auffindbar.
 
 In Supabase unter **Authentication → URL Configuration** muss `https://dein-snackautomat.de/mitglieder.html` als Redirect-URL zulässig sein. Die E-Mail-Bestätigung muss aktiv bleiben.
+
+Für die Registrierung externer Adressen unter **Authentication → Emails → SMTP Settings** einen eigenen Mailversand einrichten. Den Versand und die Rückleitung mit einer externen Testadresse prüfen, bevor die Website auf das neue Projekt umgestellt wird.

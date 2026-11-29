@@ -6,7 +6,8 @@
   const pendingInvite = "dein-snackautomat.pending-member-invite";
 
   async function start() {
-    const config = window.VENDING_ACADEMY_CONFIG;
+    const config = window.SNACK_MEMBERS_CONFIG;
+    if (!config?.supabaseUrl || !config?.supabasePublishableKey) throw new Error("Member backend is not configured");
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm");
     const client = createClient(config.supabaseUrl, config.supabasePublishableKey);
     const { data: { session }, error } = await client.auth.getSession();
