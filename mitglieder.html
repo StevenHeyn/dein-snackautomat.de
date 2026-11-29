@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Mitgliederbereich | dein-snackautomat.de</title>
+  <link rel="stylesheet" href="mitglieder.css">
+  <script src="academy-config.js" defer></script>
+  <script src="mitglieder.js" defer></script>
+</head>
+<body>
+  <header><a href="index.html" aria-label="dein-snackautomat.de – Startseite"><img src="assets/dein-snackautomat-logo-neu.svg" width="225" alt="dein-snackautomat.de"></a><a href="24-7-kiosk-planer/">Kiosk-Planer</a></header>
+  <main>
+    <h1>Mitgliederbereich</h1>
+    <p id="status" role="status">Die Anmeldung wird geladen.</p>
+    <section id="account" hidden aria-label="Mitgliedskonto">
+      <div class="actions" id="modes">
+        <button type="button" data-mode="login" aria-pressed="true">Anmelden</button>
+        <button type="button" data-mode="register" aria-pressed="false">Registrieren</button>
+      </div>
+      <form id="member-form">
+        <label id="email-field">E-Mail-Adresse<input id="email" type="email" autocomplete="email" required></label>
+        <label id="password-field">Passwort<input id="password" type="password" autocomplete="current-password" required></label>
+        <label id="invite-field" hidden>Einladungscode<input id="invite" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64"></label>
+        <button id="submit" type="submit">Anmelden</button>
+      </form>
+    </section>
+    <section id="tools" hidden aria-label="Werkzeuge für Mitglieder">
+      <div class="tiles">
+        <a href="wissen.html"><strong>Wissensdatenbank</strong><span>Fachartikel zu Betrieb, Wartung und Technik.</span></a>
+        <a href="24-7-kiosk-planer/standortcheck.html"><strong>Standortanalyse</strong><span>Umfeld, Einzugsgebiet und Wettbewerb prüfen.</span></a>
+        <a href="spiralkonfigurator.html"><strong>Spiralkonfigurator</strong><span>Spiralen, Produkte und Auswahlen planen.</span></a>
+        <a href="fehlerdiagnose.html"><strong>Fehlerdiagnose</strong><span>Symptome eingrenzen und Prüfschritte finden.</span></a>
+      </div>
+    </section>
+    <button id="logout" type="button" hidden>Abmelden</button>
+  </main>
+  <footer><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></footer>
+</body>
+</html>
