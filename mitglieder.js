@@ -152,7 +152,7 @@
             await showAccount();
           } else {
             setMode("login");
-            status.textContent = "Bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Halte deinen Einladungscode bereit, falls du den Link in einem neuen Tab oder einem anderen Browser öffnest.";
+            status.textContent = "Bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Kehre danach bei Bedarf hierher zurück und melde dich an. Halte deinen Einladungscode bereit.";
           }
           return;
         }
