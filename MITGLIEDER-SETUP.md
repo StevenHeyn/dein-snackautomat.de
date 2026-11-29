@@ -2,20 +2,23 @@
 
 Die Website verwendet das Supabase-Projekt der Vending Academy für Anmeldung und E-Mail-Bestätigung. Die Mitgliedschaft ist eine eigene Berechtigung. Bestehende Academy-Konten können einen Einladungscode im Mitgliederbereich einlösen. Die Academy-Kursberechtigungen werden unabhängig verwaltet.
 
-## Einladung erstellen
+## Gemeinsamen Einladungscode wechseln
 
-Im Supabase SQL Editor ausführen. Die Abfrage erzeugt einen Code, der 30 Tage gültig ist und einmal eingelöst werden kann. Den ausgegebenen Code direkt an die eingeladene Person weitergeben.
+Im Supabase SQL Editor ausführen. Die Abfrage ersetzt den bisherigen gemeinsamen Code. Der neue Code gilt für beliebig viele Registrierungen, bis er erneut gewechselt wird. Bestehende Mitgliedschaften bleiben gültig.
 
 ```sql
-with invitation as materialized (
+with retired as (
+  update member_private.invites set expires_at = now()
+  where expires_at = 'infinity'::timestamptz
+), invitation as materialized (
   select replace(gen_random_uuid()::text, '-', '') as code
 ), saved as (
   insert into member_private.invites (code_hash, expires_at)
-  select encode(sha256(convert_to(code, 'UTF8')), 'hex'), now() + interval '30 days'
+  select encode(sha256(convert_to(code, 'UTF8')), 'hex'), 'infinity'::timestamptz
   from invitation
-  returning expires_at
+  returning code_hash
 )
-select invitation.code, saved.expires_at from invitation cross join saved;
+select invitation.code from invitation cross join saved;
 ```
 
 Mitgliedschaften lassen sich über `public.site_members` verwalten. Durch das Entfernen einer Zeile endet der Zugriff auf die Inhalte beim nächsten Abruf.

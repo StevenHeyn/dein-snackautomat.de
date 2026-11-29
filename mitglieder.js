@@ -129,7 +129,7 @@
         const code = invite.value.trim().toLowerCase();
         if (mode === "redeem") {
           if (await redeem(code)) showTools();
-          else status.textContent = "Dieser Einladungscode ist ungültig, abgelaufen oder bereits eingelöst.";
+          else status.textContent = "Dieser Einladungscode ist ungültig oder wurde deaktiviert.";
           return;
         }
         const credentials = { email: email.value.trim(), password: password.value };
@@ -137,7 +137,7 @@
           const { data, error: inviteError } = await client.rpc("member_invite_available", { code });
           if (inviteError) throw inviteError;
           if (!data) {
-            status.textContent = "Dieser Einladungscode ist ungültig, abgelaufen oder bereits eingelöst.";
+            status.textContent = "Dieser Einladungscode ist ungültig oder wurde deaktiviert.";
             return;
           }
           const { data: registration, error: registrationError } = await client.auth.signUp({
