@@ -35,9 +35,9 @@ returns boolean
 language sql security definer
 set search_path = ''
 as $$
-  select case when code ~ '^[a-f0-9]{32}$' then exists (
+  select case when lower(btrim(code)) ~ '^[a-z0-9][a-z0-9-]{18,62}[a-z0-9]$' then exists (
     select 1 from member_private.invites
-    where code_hash = encode(sha256(convert_to(code, 'UTF8')), 'hex')
+    where code_hash = encode(sha256(convert_to(lower(btrim(code)), 'UTF8')), 'hex')
       and used_at is null and expires_at > now()
   ) else false end
 $$;
@@ -68,7 +68,7 @@ begin
 
   update member_private.invites
     set used_at = now()
-    where code_hash = encode(sha256(convert_to(code, 'UTF8')), 'hex')
+    where code_hash = encode(sha256(convert_to(lower(btrim(code)), 'UTF8')), 'hex')
       and used_at is null and expires_at > now();
   if not found then
     return false;
