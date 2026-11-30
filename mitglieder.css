@@ -151,3 +151,31 @@ input { width: 100%; background: white; color: inherit; }
   text-decoration: underline;
   text-underline-offset: .15em;
 }
+
+.newsletter-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+}
+
+.newsletter-choice input {
+  width: auto;
+  margin: .28rem 0 0;
+  accent-color: #e77638;
+}
+
+#newsletter-field p, #newsletter-settings p {
+  margin: .65rem 0;
+}
+
+.newsletter-settings {
+  margin-top: 2rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #816249;
+  border-radius: .8rem;
+  background: #261b16;
+}
+
+.newsletter-settings h2 {
+  margin: 0;
+}

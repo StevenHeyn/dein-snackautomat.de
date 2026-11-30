@@ -30,3 +30,25 @@ Die öffentlichen HTML-Dateien für die Werkzeuge und Wissensartikel prüfen die
 In Supabase unter **Authentication → URL Configuration** die Site URL auf `https://dein-snackautomat.de/mitglieder.html` setzen und dieselbe Adresse als zulässige Redirect-URL eintragen. Die E-Mail-Bestätigung muss aktiv bleiben.
 
 Für die Registrierung externer Adressen unter **Authentication → Emails → SMTP Settings** einen eigenen Mailversand einrichten. Den Versand und die Rückleitung mit einer externen Testadresse prüfen, bevor die Website auf das neue Projekt umgestellt wird.
+
+## Newsletter für Mitglieder
+
+Das Datenbankschema steht in `mitglieder-newsletter.sql`. Die Edge Function
+`supabase/functions/member-newsletter/index.ts` wird im Mitgliederprojekt als
+`member-newsletter` mit deaktivierter JWT-Prüfung am Gateway veröffentlicht.
+Sie prüft die Sitzung und Mitgliedschaft bei Kontovorgängen selbst. Links aus
+E-Mails funktionieren mit einem eigenen Token ohne Mitgliedersitzung.
+
+Hinterlege im Supabase-Projekt unter **Edge Functions → Secrets** das Secret
+`NEWSLETTER_SMTP_URL` für den Absender `info@dein-snackautomat.de`. Es hat das
+Format `smtps://BENUTZER:PASSWORT@SMTP-HOST:465`. Kodiere Sonderzeichen in
+Benutzername und Passwort für die URL. Das Secret gehört ausschließlich in
+Supabase. Die Newsletter-Anmeldung und die Hinweise erscheinen erst, wenn
+eine passende SMTP-Konfiguration erkannt wird. Prüfe danach mit einem
+Testkonto die Zustellung, Bestätigung und Abmeldung.
+
+Für eine Newsletter-Ausgabe liest die Datenbankadministration die Empfänger
+unmittelbar vor dem Versand aus `public.member_newsletter_recipients`.
+Jede Ausgabe benötigt den zugehörigen individuellen `unsubscribe_url`.
+Führe Empfänger nicht als dauerhafte Kopie außerhalb dieser Auswahl, damit
+jeder Versand aktuelle Abmeldungen berücksichtigt.
