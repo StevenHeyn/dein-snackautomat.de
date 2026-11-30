@@ -141,3 +141,13 @@ input { width: 100%; background: white; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .academy-card, .tool-card { transition: none; }
 }
+
+.member-dashboard button.account-link {
+  justify-self: start;
+  padding: .2rem 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--dashboard-accent);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}

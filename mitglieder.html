@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>Mitgliederbereich | dein-snackautomat.de</title>
-  <link rel="stylesheet" href="mitglieder.css?v=20261130">
+  <link rel="stylesheet" href="mitglieder.css?v=20261130-reset">
   <script src="mitglieder-config.js" defer></script>
-  <script src="mitglieder.js" defer></script>
+  <script src="mitglieder.js?v=20261130-reset" defer></script>
 </head>
 <body class="member-dashboard">
   <header class="dashboard-header">
@@ -29,9 +29,12 @@
       </div>
       <form id="member-form">
         <label id="email-field">E-Mail-Adresse<input id="email" type="email" autocomplete="email" required></label>
-        <label id="password-field">Passwort<input id="password" type="password" autocomplete="current-password" required></label>
+        <label id="password-field"><span id="password-label">Passwort</span><input id="password" type="password" autocomplete="current-password" required></label>
         <label id="invite-field" hidden>Einladungscode<input id="invite" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64"></label>
+        <label id="repeat-password-field" hidden>Neues Passwort wiederholen<input id="repeat-password" type="password" autocomplete="new-password" minlength="8"></label>
         <button id="submit" type="submit">Anmelden</button>
+        <button id="forgot-password" class="account-link" type="button" hidden>Passwort vergessen?</button>
+        <button id="back-to-login" class="account-link" type="button" hidden>Zur Anmeldung</button>
       </form>
     </section>
     <section id="tools" hidden aria-label="Vending Academy und Werkzeuge">
