@@ -5,6 +5,78 @@
   const isProtectedPage = document.body.hasAttribute("data-member-page");
   const pendingInvite = "dein-snackautomat.pending-member-invite";
 
+  async function showNewsletterPrompt(newsletter, userId) {
+    const day = 86_400_000;
+    const key = "dein-snackautomat.newsletter-reminder." + userId;
+    try {
+      if (Number(localStorage.getItem(key)) > Date.now()) return;
+      const state = await newsletter("status");
+      if (state === "registration") {
+        await newsletter("registration");
+        return;
+      }
+      if (state !== "off") return;
+
+      const reminder = document.createElement("aside");
+      reminder.setAttribute("aria-label", "Newsletter");
+      const content = reminder.attachShadow({ mode: "open" });
+      content.innerHTML = `
+        <style>
+          :host { display:block; max-width:68rem; margin:1.75rem auto; padding:0 1rem; }
+          .card { padding:1rem 1.25rem; border:1px solid #816249; border-radius:.8rem;
+            color:#f5eee8; background:#261b16; font:1rem/1.5 system-ui,sans-serif; }
+          h2 { font-size:1.2rem; margin:0; }
+          p { margin:.5rem 0; }
+          .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+          button { font:inherit; font-weight:650; border:1px solid #df9b54; border-radius:.4rem;
+            background:#df9b54; color:#211916; padding:.5rem .75rem; cursor:pointer; }
+          button:focus-visible, a:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+          .dismiss { color:#f5eee8; background:transparent; }
+          a { color:inherit; }
+        </style>
+        <div class="card">
+          <h2>Newsletter für Mitglieder</h2>
+          <p>Erhalte Tipps, Neuigkeiten und Angebote rund um Verkaufsautomaten. Jederzeit abmeldbar.</p>
+          <div class="actions">
+            <button type="button" class="subscribe">Newsletter abonnieren</button>
+            <button type="button" class="dismiss">Später</button>
+            <a href="/datenschutz.html#newsletter">Datenschutz zum Newsletter</a>
+          </div>
+          <p role="status"></p>
+        </div>`;
+      localStorage.setItem(key, String(Date.now() + 7 * day));
+      const footer = document.querySelector("footer");
+      if (footer) footer.before(reminder);
+      else document.body.append(reminder);
+
+      const subscribe = content.querySelector(".subscribe");
+      const dismiss = content.querySelector(".dismiss");
+      const message = content.querySelector('[role="status"]');
+      dismiss.addEventListener("click", () => {
+        localStorage.setItem(key, String(Date.now() + 30 * day));
+        reminder.remove();
+      });
+      subscribe.addEventListener("click", async () => {
+        subscribe.disabled = true;
+        try {
+          const result = await newsletter("subscribe");
+          if (result === "sent" || result === "confirmed") {
+            subscribe.hidden = true;
+            message.textContent = result === "sent"
+              ? "Bitte bestätige deine Anmeldung über den Link in deinem Postfach."
+              : "Du hast den Newsletter bereits abonniert.";
+          } else {
+            message.textContent = "Bitte warte kurz und versuche es erneut.";
+          }
+        } catch {
+          message.textContent = "Die Bestätigungsmail konnte gerade nicht angefordert werden. Versuche es erneut.";
+        } finally {
+          subscribe.disabled = false;
+        }
+      });
+    } catch { /* The optional reminder must never affect member access. */ }
+  }
+
   async function start() {
     const config = window.SNACK_MEMBERS_CONFIG;
     if (!config?.supabaseUrl || !config?.supabasePublishableKey) throw new Error("Member backend is not configured");
@@ -14,6 +86,14 @@
     const recoveryToken = fragment.get("type") === "recovery" ? fragment.get("access_token") : null;
     const expiredLink = fragment.has("error_code");
     const client = createClient(config.supabaseUrl, config.supabasePublishableKey);
+    async function newsletter(action) {
+      const { data, error: newsletterError } = await client.functions.invoke("member-newsletter", {
+        body: { action }
+      });
+      if (newsletterError) throw newsletterError;
+      return data.state;
+    }
+
     const { data: { session }, error } = await client.auth.getSession();
     if (error && !expiredLink) throw error;
 
@@ -27,6 +107,7 @@
           document.open();
           document.write(data.html);
           document.close();
+          void showNewsletterPrompt(newsletter, session.user.id);
           window.addEventListener("pageshow", (event) => {
             if (event.persisted) location.reload();
           });
@@ -58,6 +139,13 @@
     const repeatPassword = byId("repeat-password");
     const forgotPassword = byId("forgot-password");
     const backToLogin = byId("back-to-login");
+    const newsletterOptIn = byId("newsletter-opt-in");
+    const newsletterSettings = byId("newsletter-settings");
+    const newsletterStatus = byId("newsletter-status");
+    const newsletterSubscribe = byId("newsletter-subscribe");
+    const newsletterCancel = byId("newsletter-cancel");
+    const newsletterVersion = "newsletter-v1";
+    let newsletterAvailable = false;
     let mode;
     let loggedIn = Boolean(session);
 
@@ -77,6 +165,7 @@
       password.minLength = newPassword ? 8 : 0;
       byId("invite-field").hidden = !needsCode;
       invite.required = needsCode;
+      byId("newsletter-field").hidden = next !== "register" || !newsletterAvailable;
       byId("repeat-password-field").hidden = next !== "set-password";
       repeatPassword.required = next === "set-password";
       forgotPassword.hidden = next !== "login";
@@ -91,6 +180,58 @@
       for (const button of modes.querySelectorAll("button")) {
         button.setAttribute("aria-pressed", String(button.dataset.mode === next));
       }
+    }
+
+    void newsletter("availability").then((state) => {
+      newsletterAvailable = state === "available";
+      byId("newsletter-field").hidden = mode !== "register" || !newsletterAvailable;
+    }).catch(() => { /* Keep registration available when the newsletter service is down. */ });
+
+    function renderNewsletter(state) {
+      newsletterSettings.hidden = state === "unavailable";
+      newsletterSubscribe.hidden = ["confirmed", "unavailable"].includes(state);
+      newsletterCancel.hidden = !["confirmed", "sent", "pending", "expired"].includes(state);
+      newsletterSubscribe.textContent = ["sent", "pending", "expired"].includes(state)
+        ? "Bestätigungsmail erneut anfordern" : "Newsletter abonnieren";
+      newsletterCancel.textContent = state === "confirmed" ? "Vom Newsletter abmelden" : "Anmeldung zurückziehen";
+      newsletterStatus.textContent = {
+        confirmed: "Du hast den Newsletter abonniert.",
+        sent: "Die Bestätigungsmail wurde angefordert. Bitte bestätige deine Anmeldung über den Link in deinem Postfach.",
+        pending: "Deine Bestätigung steht noch aus. Öffne den Link in deiner Bestätigungsmail.",
+        expired: "Fordere eine neue Bestätigungsmail an.",
+        off: "Du hast den Newsletter nicht abonniert.",
+        registration: "Bestätige deinen Newsletter-Wunsch per E-Mail.",
+        unsubscribed: "Du hast den Newsletter abbestellt."
+      }[state] || "";
+    }
+
+    async function updateNewsletter(action) {
+      newsletterSubscribe.disabled = true;
+      newsletterCancel.disabled = true;
+      try {
+        const state = await newsletter(action);
+        if (state === "wait") {
+          newsletterStatus.textContent = "Bitte warte kurz, bevor du erneut eine Bestätigungsmail anforderst.";
+        } else {
+          renderNewsletter(state);
+        }
+      } catch {
+        newsletterStatus.textContent = "Der Vorgang konnte gerade nicht abgeschlossen werden. Bitte versuche es erneut.";
+      } finally {
+        newsletterSubscribe.disabled = false;
+        newsletterCancel.disabled = false;
+      }
+    }
+
+    newsletterSubscribe.addEventListener("click", () => updateNewsletter("subscribe"));
+    newsletterCancel.addEventListener("click", () => updateNewsletter("cancel"));
+
+    async function showNewsletter() {
+      try {
+        const state = await newsletter("status");
+        renderNewsletter(state);
+        if (state === "registration") await updateNewsletter("registration");
+      } catch { /* The newsletter service does not control access to member tools. */ }
     }
 
     async function membership() {
@@ -115,6 +256,7 @@
       byId("tools").hidden = false;
       logout.hidden = false;
       status.textContent = "Wähle ein Werkzeug für dein Automatenprojekt.";
+      void showNewsletter();
     }
 
     async function showAccount() {
@@ -206,9 +348,14 @@
             return;
           }
           const { data: registration, error: registrationError } = await client.auth.signUp({
-            ...credentials, options: { emailRedirectTo: location.origin + "/mitglieder.html" }
+            ...credentials, options: {
+              emailRedirectTo: location.origin + "/mitglieder.html",
+              ...(newsletterAvailable && newsletterOptIn.checked
+                ? { data: { newsletter_intent: newsletterVersion } } : {})
+            }
           });
           if (registrationError) throw registrationError;
+          newsletterOptIn.checked = false;
           sessionStorage.setItem(pendingInvite, code);
           invite.value = "";
           password.value = "";

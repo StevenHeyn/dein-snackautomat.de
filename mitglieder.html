@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>Mitgliederbereich | dein-snackautomat.de</title>
-  <link rel="stylesheet" href="mitglieder.css?v=20261130-reset">
+  <link rel="stylesheet" href="mitglieder.css?v=20261130-newsletter">
   <script src="mitglieder-config.js" defer></script>
-  <script src="mitglieder.js?v=20261130-reset" defer></script>
+  <script src="mitglieder.js?v=20261130-newsletter" defer></script>
 </head>
 <body class="member-dashboard">
   <header class="dashboard-header">
@@ -32,6 +32,10 @@
         <label id="password-field"><span id="password-label">Passwort</span><input id="password" type="password" autocomplete="current-password" required></label>
         <label id="invite-field" hidden>Einladungscode<input id="invite" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64"></label>
         <label id="repeat-password-field" hidden>Neues Passwort wiederholen<input id="repeat-password" type="password" autocomplete="new-password" minlength="8"></label>
+        <div id="newsletter-field" hidden>
+          <label class="newsletter-choice"><input id="newsletter-opt-in" type="checkbox"> <span>Ja, ich möchte den Newsletter von dein-snackautomat.de mit Tipps, Neuigkeiten und Angeboten rund um Verkaufsautomaten erhalten.</span></label>
+          <p>Freiwillig und jederzeit abmeldbar. Nach der Freischaltung deines Mitgliedskontos erhältst du eine separate Bestätigungsmail. <a href="datenschutz.html#newsletter">Datenschutz zum Newsletter</a></p>
+        </div>
         <button id="submit" type="submit">Anmelden</button>
         <button id="forgot-password" class="account-link" type="button" hidden>Passwort vergessen?</button>
         <button id="back-to-login" class="account-link" type="button" hidden>Zur Anmeldung</button>
@@ -65,6 +69,16 @@
           <div><h3>Fehlerdiagnose</h3><p>Symptome eingrenzen und passende Prüfschritte finden.</p></div>
         </a>
       </div>
+    </section>
+    <section id="newsletter-settings" class="newsletter-settings" aria-labelledby="newsletter-heading" hidden>
+      <h2 id="newsletter-heading">Newsletter</h2>
+      <p>Tipps, Neuigkeiten und Angebote rund um Verkaufsautomaten. Die Anmeldung ist freiwillig und du kannst dich jederzeit abmelden.</p>
+      <p id="newsletter-status" role="status"></p>
+      <div class="actions">
+        <button id="newsletter-subscribe" type="button" hidden>Newsletter abonnieren</button>
+        <button id="newsletter-cancel" type="button" hidden>Vom Newsletter abmelden</button>
+      </div>
+      <a href="datenschutz.html#newsletter">Datenschutz zum Newsletter</a>
     </section>
   </main>
   <footer><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></footer>
