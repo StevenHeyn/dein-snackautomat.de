@@ -1,0 +1,12 @@
+#anfrage [hidden] { display: none !important; }
+#anfrage fieldset { display: grid; gap: 1rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.projectcheck legend { color: #f5eee8; font-size: 1.2rem; font-weight: 750; padding: 0 0 .75rem; }
+.projectcheck .project-progress { color: #e6b784; font-weight: 700; }
+.projectcheck .project-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.projectcheck .project-actions button { width: auto; }
+.projectcheck .project-back { background: transparent; color: #f5eee8; border: 1px solid #73513b; }
+.projectcheck label small { display: block; color: #cdbba9; font-weight: 400; }
+.projectcheck select { width: 100%; }
+.projectcheck fieldset label { margin-bottom: 0; }
+.projectcheck [data-project-only]:is(div) { display: grid; gap: .8rem; }
+.projectcheck #project-plan-status:empty { display: none; }

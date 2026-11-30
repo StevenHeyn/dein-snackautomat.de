@@ -12,19 +12,31 @@
 <style id="new-brand-logo-css">a.new-brand-logo{display:inline-flex!important;align-items:center!important;flex:none!important;text-decoration:none!important}a.new-brand-logo:before,a.new-brand-logo:after{display:none!important}a.new-brand-logo img{display:block;width:clamp(165px,20vw,250px);max-height:72px;height:auto;object-fit:contain}@media(max-width:620px){a.new-brand-logo img{width:185px;max-height:60px}}</style><style id="preview-brand">
 body{background:#120e0d;color:#f5eee8}header,footer{background:#080809;color:#f5eee8;border-bottom:1px solid #73513b}header nav a{color:#f5eee8}header nav a[aria-current]{color:#df9b54}
 h1{color:#f5eee8}main>p,.planner-steps{color:#d7c4b5}.eyebrow{color:#df9b54}.button,.planner-tabs button[aria-selected="true"]{background:#df9b54;border-color:#df9b54;color:#261507}.button.secondary{background:#30221c;color:#f5eee8}.planner-tabs button{background:#211916;color:#f5eee8;border-color:#73513b}.frame{border-color:#73513b}footer a{color:#eeb985}
-</style></head>
+</style><script src="../projektcheck.js" defer></script><style>.kiosk-project{margin-block:1.5rem;padding:1.25rem;border:1px solid #73513b;border-radius:1rem;background:#211916}.kiosk-project h2{margin-top:0}.kiosk-project a{color:#edb985}.kiosk-project input{background:#15110f;color:#f5eee8;border:1px solid #73513b;border-radius:.5rem;padding:.65rem;font:inherit;width:min(100%,12rem)}.kiosk-project label{display:block;margin-bottom:.5rem}.kiosk-project .actions{align-items:center}.kiosk-packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.kiosk-packages article{padding:1rem;background:#211916;border:1px solid #73513b;border-radius:.8rem}.kiosk-packages h3{margin-top:0;color:#f5eee8}</style></head>
 <body>
 <header><a class="new-brand-logo" href="../index.html" aria-label="dein-snackautomat.de Startseite"><img src="../assets/dein-snackautomat-logo-neu.svg" alt="dein-snackautomat.de" width="250" height="83"></a><nav aria-label="Hauptnavigation"><a href="../index.html">Startseite</a><a href="../shop.html">B2B-Shop</a><a href="./" aria-current="page">2D-/3D-Konfigurator</a><a href="../wissen.html">Wissensdatenbank</a><a href="../verkaufscontainer.html">Verkaufscontainer</a><a href="../spiralkonfigurator.html">Spiralkonfigurator</a><a href="../kontakt.html">Kontakt</a></nav></header>
 <main>
 <span class="eyebrow">Für Unternehmer · 24/7-Kiosk-Studio</span>
 <h1>Plane deinen eigenen 24/7-Kiosk</h1>
-<p>Prüfe zuerst, ob dein Standort Potenzial hat. Anschließend kannst du Raummaße eingeben, Trockenbauwände ziehen und konkrete Automatenmodelle in 2D oder 3D platzieren.</p>
-<div class="planner-tabs" role="tablist" aria-label="Kioskplanung"><button type="button" id="show-check" role="tab" aria-selected="true" aria-controls="location-panel">1. Standort-Check</button><button type="button" id="show-planner" role="tab" aria-selected="false" aria-controls="planner-panel">2. Grundriss &amp; 3D-Planung</button></div>
-<div class="frame" id="location-panel" role="tabpanel" aria-labelledby="show-check"><iframe src="standortcheck.html" title="24/7-Kiosk Standortanalyse" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<div class="frame" id="planner-panel" role="tabpanel" aria-labelledby="show-planner" hidden><iframe src="https://dein-snackautomat-kiosk-studio.vercel.app/" title="Interaktiver 24/7-Kiosk-Konfigurator" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
-<div class="planner-steps"><strong>Standort → Wirtschaftlichkeit → Grundriss → Beratung.</strong> Die Standortbewertung ist eine transparente Ersteinschätzung und ersetzt keine Vor-Ort-Prüfung.</div>
-<div class="actions"><a class="button" href="standortcheck.html" target="_blank" rel="noopener noreferrer">Standort-Check separat öffnen</a><a class="button secondary" href="https://dein-snackautomat-kiosk-studio.vercel.app/" target="_blank" rel="noopener noreferrer">Grundrissplaner separat öffnen</a><a class="button secondary" href="../kontakt.html?quelle=kiosk&amp;thema=Sonstige%20Anfrage">Beratung anfragen</a></div>
+<p>Gib deine Raummaße ein, zeichne Wände und platziere Automaten in 2D oder 3D. Deinen gespeicherten Grundriss kannst du anschließend zur Prüfung mitschicken.</p>
+<div class="frame" id="planner-panel"><iframe src="https://dein-snackautomat-kiosk-studio.vercel.app/" title="Interaktiver 24/7-Kiosk-Konfigurator" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
+<section class="kiosk-project" aria-labelledby="kiosk-project-title">
+  <h2 id="kiosk-project-title">Diesen Kiosk prüfen lassen</h2>
+  <p>Im Planer findest du „Projekt speichern (JSON)“. Im Projektcheck kannst du die Datei samt Raummaßen, Automaten und Wänden hinzufügen.</p>
+  <form action="../kontakt.html" method="get">
+    <input type="hidden" name="projektcheck" value="1">
+    <input type="hidden" name="quelle" value="kiosk">
+    <label for="kiosk-postcode">PLZ des geplanten Standorts (optional)</label>
+    <div class="actions"><input id="kiosk-postcode" name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="z. B. 25499"><button class="button" type="submit">Kiosk-Projektcheck starten</button></div>
+  </form>
+  <p><a href="https://dein-snackautomat-kiosk-studio.vercel.app/">Grundrissplaner separat öffnen</a> · <a href="standortcheck.html">Ausführliche Standortanalyse für Mitglieder</a></p>
+</section>
+<section aria-labelledby="kiosk-package-title"><h2 id="kiosk-package-title">Mit welcher Ausstattung willst du starten?</h2>
+<div class="kiosk-packages">
+  <article><h3>Kompakter Snack- und Getränkekiosk</h3><p>Ein Kombiautomat für einen kleinen Grundriss. Sortiment, Aufstellung und Zahlung stimmen wir auf den Standort ab.</p><a href="../kontakt.html?projektcheck=1&amp;quelle=kiosk&amp;paket=Kompakter%20Snack-%20und%20Getr%C3%A4nkekiosk">Kompakten Kiosk anfragen</a></article>
+  <article><h3>Kiosk mit getrennten Gerätezonen</h3><p>Snack- und Getränkeautomaten oder Schließfächer für ein breiteres Sortiment. Befüllwege, Stromversorgung und Anlieferung früh einplanen.</p><a href="../kontakt.html?projektcheck=1&amp;quelle=kiosk&amp;paket=Kiosk%20mit%20getrennten%20Ger%C3%A4tezonen">Gerätezonen besprechen</a></article>
+</div><p><a href="../referenzen.html#automatenreihe">Beispiel für mehrere Automaten ansehen</a> · <a href="../automaten-wirtschaftlichkeit.html">Wirtschaftlichkeit berechnen</a></p></section>
 <small>Hinweis: Die Abmessungen einzelner Automaten sind derzeit vorläufige Planungswerte. Vor einer verbindlichen Planung sind Herstellermaße, Fluchtwege und Vorschriften vor Ort zu prüfen. Die Konfiguration wird derzeit als unverbindliche Anfrage vorbereitet.</small>
 </main>
 <footer><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a><a href="../index.html">Zur Startseite</a></footer>
-<script>const checkBtn=document.getElementById("show-check"),planBtn=document.getElementById("show-planner"),checkPanel=document.getElementById("location-panel"),planPanel=document.getElementById("planner-panel");function pick(which){const showCheck=which==="check";checkPanel.hidden=!showCheck;planPanel.hidden=showCheck;checkBtn.setAttribute("aria-selected",String(showCheck));planBtn.setAttribute("aria-selected",String(!showCheck))}checkBtn.addEventListener("click",()=>pick("check"));planBtn.addEventListener("click",()=>pick("planner"));if(new URLSearchParams(location.search).get("ansicht")==="grundriss")pick("planner");</script></body></html>
+</body></html>
