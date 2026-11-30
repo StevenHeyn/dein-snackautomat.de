@@ -5,15 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>Mitgliederbereich | dein-snackautomat.de</title>
-  <link rel="stylesheet" href="mitglieder.css">
+  <link rel="stylesheet" href="mitglieder.css?v=20261130">
   <script src="mitglieder-config.js" defer></script>
   <script src="mitglieder.js" defer></script>
 </head>
-<body>
-  <header><a href="index.html" aria-label="dein-snackautomat.de – Startseite"><img src="assets/dein-snackautomat-logo-neu.svg" width="225" alt="dein-snackautomat.de"></a><a href="24-7-kiosk-planer/">Kiosk-Planer</a></header>
+<body class="member-dashboard">
+  <header class="dashboard-header">
+    <a href="index.html" aria-label="dein-snackautomat.de – Startseite"><img src="assets/dein-snackautomat-logo-neu.svg" width="225" height="75" alt="dein-snackautomat.de"></a>
+    <nav aria-label="Mitglieder-Navigation">
+      <a href="24-7-kiosk-planer/">Kiosk-Planer</a>
+      <button id="logout" type="button" hidden>Abmelden</button>
+    </nav>
+  </header>
   <main>
-    <h1>Mitgliederbereich</h1>
-    <p id="status" role="status">Die Anmeldung wird geladen.</p>
+    <div class="dashboard-intro">
+      <h1>Mitgliederbereich</h1>
+      <p id="status" role="status">Die Anmeldung wird geladen.</p>
+    </div>
     <section id="account" hidden aria-label="Mitgliedskonto">
       <div class="actions" id="modes">
         <button type="button" data-mode="login" aria-pressed="true">Anmelden</button>
@@ -26,15 +34,35 @@
         <button id="submit" type="submit">Anmelden</button>
       </form>
     </section>
-    <section id="tools" hidden aria-label="Werkzeuge für Mitglieder">
+    <section id="tools" hidden aria-label="Vending Academy und Werkzeuge">
+      <a class="academy-card" href="academy.html">
+        <div class="academy-copy">
+          <h2>Vending Academy</h2>
+          <p>Schulungen zu Aufstellung, Verkauf und Technik für dein Automatenbusiness.</p>
+          <span class="academy-action">Kursübersicht öffnen</span>
+        </div>
+        <img src="kachel-vending-academy.webp" width="801" height="807" alt="" decoding="async">
+      </a>
+      <h2 class="dashboard-section-title">Wissen und Werkzeuge</h2>
       <div class="tiles">
-        <a href="wissen.html"><strong>Wissensdatenbank</strong><span>Fachartikel zu Betrieb, Wartung und Technik.</span></a>
-        <a href="24-7-kiosk-planer/standortcheck.html"><strong>Standortanalyse</strong><span>Umfeld, Einzugsgebiet und Wettbewerb prüfen.</span></a>
-        <a href="spiralkonfigurator.html"><strong>Spiralkonfigurator</strong><span>Spiralen, Produkte und Auswahlen planen.</span></a>
-        <a href="fehlerdiagnose.html"><strong>Fehlerdiagnose</strong><span>Symptome eingrenzen und Prüfschritte finden.</span></a>
+        <a class="tool-card" href="wissen.html">
+          <img src="assets/mitglieder/wissensdatenbank.webp" alt="" loading="lazy" decoding="async">
+          <div><h3>Wissensdatenbank</h3><p>Fachartikel zu Betrieb, Wartung und Technik.</p></div>
+        </a>
+        <a class="tool-card" href="24-7-kiosk-planer/standortcheck.html">
+          <img src="assets/mitglieder/standortanalyse.webp" alt="" loading="lazy" decoding="async">
+          <div><h3>Standortanalyse</h3><p>Umfeld, Einzugsgebiet und Wettbewerb prüfen.</p></div>
+        </a>
+        <a class="tool-card" href="spiralkonfigurator.html">
+          <img src="assets/mitglieder/spiralkonfigurator.webp" alt="" loading="lazy" decoding="async">
+          <div><h3>Spiralkonfigurator</h3><p>Spiralen auswählen und die Produktbelegung planen.</p></div>
+        </a>
+        <a class="tool-card" href="fehlerdiagnose.html">
+          <img src="assets/mitglieder/fehlerdiagnose.webp" alt="" loading="lazy" decoding="async">
+          <div><h3>Fehlerdiagnose</h3><p>Symptome eingrenzen und passende Prüfschritte finden.</p></div>
+        </a>
       </div>
     </section>
-    <button id="logout" type="button" hidden>Abmelden</button>
   </main>
   <footer><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></footer>
 </body>
