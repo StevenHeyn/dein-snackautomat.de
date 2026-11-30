@@ -159,12 +159,17 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (submit.disabled) return;
       submit.disabled = true;
       try {
         if (mode === "request-reset") {
           const { error: resetError } = await client.auth.resetPasswordForEmail(email.value.trim(), {
             redirectTo: location.origin + "/mitglieder.html"
           });
+          if (resetError?.status === 429) {
+            status.textContent = "Zu viele Anfragen. Prüfe dein Postfach auf einen bereits angeforderten Link. Warte mindestens eine Minute, bevor du es erneut versuchst.";
+            return;
+          }
           if (resetError && resetError.code !== "user_not_found") {
             status.textContent = "Der Link konnte gerade nicht angefordert werden. Bitte warte kurz und versuche es erneut.";
             return;
