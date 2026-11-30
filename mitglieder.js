@@ -9,9 +9,13 @@
     const config = window.SNACK_MEMBERS_CONFIG;
     if (!config?.supabaseUrl || !config?.supabasePublishableKey) throw new Error("Member backend is not configured");
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm");
+    // Read the recovery fragment before Supabase consumes it.
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    const recoveryToken = fragment.get("type") === "recovery" ? fragment.get("access_token") : null;
+    const expiredLink = fragment.has("error_code");
     const client = createClient(config.supabaseUrl, config.supabasePublishableKey);
     const { data: { session }, error } = await client.auth.getSession();
-    if (error) throw error;
+    if (error && !expiredLink) throw error;
 
     if (isProtectedPage) {
       if (session) {
@@ -51,23 +55,39 @@
     const invite = byId("invite");
     const submit = byId("submit");
     const logout = byId("logout");
+    const repeatPassword = byId("repeat-password");
+    const forgotPassword = byId("forgot-password");
+    const backToLogin = byId("back-to-login");
     let mode;
     let loggedIn = Boolean(session);
 
     function setMode(next) {
       mode = next;
-      const needsLogin = next !== "redeem";
-      const needsCode = next !== "login";
-      modes.hidden = !needsLogin;
-      byId("email-field").hidden = !needsLogin;
-      byId("password-field").hidden = !needsLogin;
-      email.required = needsLogin;
-      password.required = needsLogin;
-      password.autocomplete = next === "register" ? "new-password" : "current-password";
-      password.minLength = next === "register" ? 8 : 0;
+      const needsEmail = ["login", "register", "request-reset"].includes(next);
+      const needsPassword = ["login", "register", "set-password"].includes(next);
+      const needsCode = ["register", "redeem"].includes(next);
+      const newPassword = next === "register" || next === "set-password";
+      modes.hidden = next !== "login" && next !== "register";
+      byId("email-field").hidden = !needsEmail;
+      byId("password-field").hidden = !needsPassword;
+      byId("password-label").textContent = next === "set-password" ? "Neues Passwort" : "Passwort";
+      email.required = needsEmail;
+      password.required = needsPassword;
+      password.autocomplete = newPassword ? "new-password" : "current-password";
+      password.minLength = newPassword ? 8 : 0;
       byId("invite-field").hidden = !needsCode;
       invite.required = needsCode;
-      submit.textContent = { login: "Anmelden", register: "Konto erstellen", redeem: "Einladung einlösen" }[next];
+      byId("repeat-password-field").hidden = next !== "set-password";
+      repeatPassword.required = next === "set-password";
+      forgotPassword.hidden = next !== "login";
+      backToLogin.hidden = next !== "request-reset";
+      submit.textContent = {
+        login: "Anmelden",
+        register: "Konto erstellen",
+        redeem: "Einladung einlösen",
+        "request-reset": "Link zum Zurücksetzen anfordern",
+        "set-password": "Neues Passwort speichern"
+      }[next];
       for (const button of modes.querySelectorAll("button")) {
         button.setAttribute("aria-pressed", String(button.dataset.mode === next));
       }
@@ -123,10 +143,54 @@
       if (next && !submit.disabled) setMode(next);
     });
 
+    function requestReset() {
+      password.value = "";
+      setMode("request-reset");
+      status.textContent = "Gib die E-Mail-Adresse deines Mitgliedskontos ein.";
+      email.focus();
+    }
+
+    forgotPassword.addEventListener("click", requestReset);
+    backToLogin.addEventListener("click", () => {
+      setMode("login");
+      status.textContent = "Melde dich an oder registriere dich mit einem Einladungscode.";
+      email.focus();
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       submit.disabled = true;
       try {
+        if (mode === "request-reset") {
+          const { error: resetError } = await client.auth.resetPasswordForEmail(email.value.trim(), {
+            redirectTo: location.origin + "/mitglieder.html"
+          });
+          if (resetError && resetError.code !== "user_not_found") {
+            status.textContent = "Der Link konnte gerade nicht angefordert werden. Bitte warte kurz und versuche es erneut.";
+            return;
+          }
+          status.textContent = "Wenn zu dieser Adresse ein Konto besteht, erhältst du einen Link zum Zurücksetzen deines Passworts.";
+          return;
+        }
+        if (mode === "set-password") {
+          if (password.value !== repeatPassword.value) {
+            status.textContent = "Die Passwörter stimmen nicht überein.";
+            repeatPassword.focus();
+            return;
+          }
+          const { error: updateError } = await client.auth.updateUser({ password: password.value });
+          if (updateError) {
+            status.textContent = updateError.code === "same_password"
+              ? "Wähle ein Passwort, das sich von deinem bisherigen unterscheidet."
+              : "Das neue Passwort konnte nicht gespeichert werden. Prüfe das Passwort oder fordere einen neuen Link an.";
+            return;
+          }
+          password.value = "";
+          repeatPassword.value = "";
+          await showAccount();
+          status.textContent = "Dein Passwort wurde geändert. " + status.textContent;
+          return;
+        }
         const code = invite.value.trim().toLowerCase();
         if (mode === "redeem") {
           if (await redeem(code)) showTools();
@@ -185,6 +249,19 @@
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) location.reload();
     });
+    if (recoveryToken && session?.access_token === recoveryToken) {
+      setMode("set-password");
+      byId("account").hidden = false;
+      status.textContent = "Vergib ein neues Passwort mit mindestens acht Zeichen.";
+      password.focus();
+      return;
+    }
+    if ((recoveryToken || expiredLink) && !session) {
+      byId("account").hidden = false;
+      requestReset();
+      status.textContent = "Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen Link an.";
+      return;
+    }
     await showAccount();
   }
 
