@@ -76,13 +76,18 @@ document.querySelectorAll("[data-auth]").forEach(button=>button.addEventListener
 document.getElementById("auth-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!supabase)return;
  const form=e.currentTarget,btn=document.getElementById("auth-submit");
- if(!form.reportValidity())return;
+ if(btn.disabled||!form.reportValidity())return;
+ const registering=mode==="register";
+ if(registering)document.dispatchEvent(new CustomEvent("snack:academy-started"));
  const email=form.elements.email.value.trim(),password=form.elements.password.value;
  btn.disabled=true;setStatus("Bitte warten …");
  try{
- const result=mode==="login"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+ const result=!registering?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
  if(result.error)throw result.error;
- if(mode==="register")setStatus("Registrierung angelegt. Bitte bestätige gegebenenfalls den Link in deiner E-Mail. Basic Lifetime wird erst nach Kundenprüfung freigeschaltet.");
+ if(registering){
+  if(result.data.user?.identities?.length)document.dispatchEvent(new CustomEvent("snack:academy-sent"));
+  setStatus("Registrierung angelegt. Bitte bestätige gegebenenfalls den Link in deiner E-Mail. Basic Lifetime wird erst nach Kundenprüfung freigeschaltet.");
+ }
  else setStatus("Erfolgreich angemeldet.");
  }catch(error){setStatus("Anmeldung nicht möglich. Bitte Zugangsdaten und E-Mail-Bestätigung prüfen.")}
  finally{btn.disabled=false;btn.textContent=mode==="login"?"Anmelden":"Registrieren";}
