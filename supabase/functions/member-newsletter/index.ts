@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
     const link = `${site}/newsletter.html#bestaetigen=${token}`;
     try {
       await mail.sendMail({
-        from: '"dein-snackautomat.de" <info@dein-snackautomat.de>',
+        from: '"dein-snackautomat.de" <noreply@dein-snackautomat.de>',
         to: { name: "", address: email },
         subject: "Bitte bestätige deine Newsletter-Anmeldung",
         text: `Bestätige deine Anmeldung für den Newsletter von dein-snackautomat.de. Der Link ist 24 Stunden gültig.\n\n${link}\n\nFalls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.\n\nH&K Projekt UG (haftungsbeschränkt)\n${site}/impressum.html`,

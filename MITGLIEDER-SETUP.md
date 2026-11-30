@@ -40,13 +40,14 @@ Sie prüft die Sitzung und Mitgliedschaft bei Kontovorgängen selbst. Links aus
 E-Mails funktionieren mit einem eigenen Token ohne Mitgliedersitzung.
 
 Hinterlege im Supabase-Projekt unter **Edge Functions → Secrets** das Secret
-`NEWSLETTER_SMTP_URL` für den Absender `info@dein-snackautomat.de`. Es hat das
+`NEWSLETTER_SMTP_URL` für den Absender `noreply@dein-snackautomat.de`. Es hat das
 Format `smtps://BENUTZER:PASSWORT@SMTP-HOST:465`. Kodiere Sonderzeichen in
 Benutzername und Passwort für die URL. Das Secret gehört ausschließlich in
 Supabase. Die Newsletter-Anmeldung und die Hinweise erscheinen erst, wenn
 eine passende SMTP-Konfiguration erkannt wird. Prüfe danach mit einem
 Testkonto die Zustellung, Bestätigung und Abmeldung.
 
+Für Newsletter-Ausgaben gilt ebenfalls `noreply@dein-snackautomat.de` als Absender.
 Für eine Newsletter-Ausgabe liest die Datenbankadministration die Empfänger
 unmittelbar vor dem Versand aus `public.member_newsletter_recipients`.
 Jede Ausgabe benötigt den zugehörigen individuellen `unsubscribe_url`.
