@@ -1,7 +1,7 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const status = byId("status");
-  const protectedPath = /^(?:\/wissen(?:\.html|\/[a-z0-9-]+\.html)|\/fehlerdiagnose\.html|\/spiralkonfigurator\.html|\/24-7-kiosk-planer\/standortcheck\.html)$/;
+  const protectedPath = /^(?:\/wissen(?:\.html|\/[a-z0-9-]+\.html)|\/vorlagen\.html|\/fehlerdiagnose\.html|\/spiralkonfigurator\.html|\/24-7-kiosk-planer\/standortcheck\.html)$/;
   const isProtectedPage = document.body.hasAttribute("data-member-page");
   const pendingInvite = "dein-snackautomat.pending-member-invite";
 
