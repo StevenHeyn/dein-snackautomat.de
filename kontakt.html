@@ -105,6 +105,15 @@ if(region&&region.length<=80&&/^[\p{L}\p{M}0-9 .-]+$/u.test(region)){
  form.elements.namedItem("subject").value="Regionale Snackautomaten-Anfrage: "+region;
  form.elements.namedItem("anfrage_herkunft").value="Regionale Landingpage: "+region;
 }
+// Branchen-Landingpages: Herkunft und Einstiegstext je Branche.
+const branchen={"fitnessstudio":"Fitnessstudio","hotel":"Hotel","autohaus":"Autohaus & Waschanlage","klinik":"Klinik & Pflege","betrieb":"Betriebsverpflegung","gruender":"Automaten-Business starten"};
+const branche=branchen[(query.get("branche")||"").toLowerCase()];
+if(branche){
+ form.elements.namedItem("thema").value="Snackautomat";
+ form.elements.namedItem("nachricht").value=(branche==="Automaten-Business starten"?"Ich möchte ein eigenes Automatengeschäft aufbauen.\n\nGeplanter Standort (falls bekannt):\nBudget für den ersten Automaten:\nNeben- oder hauptberuflich:":"Ich interessiere mich für eine Automatenlösung für: "+branche+".\n\nStandort / Ort:\nAnzahl Mitarbeitende oder Besucher pro Tag:\nGewünschtes Sortiment:");
+ form.elements.namedItem("subject").value="B2B-Anfrage Branche: "+branche;
+ form.elements.namedItem("anfrage_herkunft").value="Branchenseite: "+branche;
+}
 if(requestedProduct){
   const messageField=form.elements.namedItem("nachricht");
   messageField.value=requestedTopic==="Produkte für Automaten"?"Ich interessiere mich für Kontakte zur Kategorie: "+requestedProduct+"\n\nBitte stellen Sie mir hierzu Ihre Kontakte zur Verfügung.\n\n":"Ich interessiere mich für folgendes Produkt: "+requestedProduct+"\n\nBitte senden Sie mir weitere Informationen und ein Angebot.\n\n";
