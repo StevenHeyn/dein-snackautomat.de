@@ -27,7 +27,7 @@ function renderCourses(category="alle"){
   const desc=document.createElement("p");desc.textContent=course.desc;
   const meta=document.createElement("div");meta.className="course-meta";
   const a=document.createElement("b");a.textContent=course.category==="basic"?"Für Käufer: Basic Lifetime":"Kostenpflichtige Freischaltung";
-  const b=document.createElement("span");b.textContent="In Vorbereitung";
+  const b=document.createElement("span");b.lang="en";b.textContent="Coming soon";
   meta.append(a,b);body.append(title,desc,meta);article.append(vis,body);grid.append(article);
  }
 }
