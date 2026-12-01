@@ -24,6 +24,16 @@ footer{border-top:1px solid #624637;padding:25px 0}footer .wrap{display:flex;jus
 .hero-photo img,.photo-mode img,.photo-mode canvas{display:block;width:100%;height:auto;border-radius:12px}
 .photo-mode [hidden]{display:none}
 .hero-photo{padding:8px!important;background:radial-gradient(circle at 50% 35%,#3d3029,#151311 70%)}
+/* The elevation uses the outside proportions of a standard 20-ft container. */
+.wide-preview{min-width:0;padding:4% 2% 2%}
+.wide-shell{position:relative;padding-left:9%;padding-top:5%;--frame:#b92f36;--wall:#3b3d40}
+.wide-shell:before,.wide-shell:after{content:"";position:absolute;inset:0;pointer-events:none}
+.wide-shell:before{clip-path:polygon(0 0,9% 12%,9% 100%,0 87%);background:repeating-linear-gradient(90deg,transparent 0 4%,#0004 4% 5%),var(--wall)}
+.wide-shell:after{clip-path:polygon(0 0,91% 0,100% 12%,9% 12%);background:linear-gradient(180deg,#ffffff22,#0005),var(--frame)}
+.wide-front{position:relative;z-index:1;aspect-ratio:6058/2591;display:flex;align-items:end;justify-content:center;gap:1%;border:clamp(3px,.64vw,10px) solid var(--frame);border-top-width:clamp(4px,.9vw,13px);border-bottom-width:clamp(4px,.9vw,13px);background:linear-gradient(180deg,#352921 0%,#201c19 85%,#756658 86%,#52483f 100%);box-shadow:inset 0 0 0 1px #0008,0 12px 19px #0006}
+.wide-front img{display:block;width:var(--machine-width);height:74%;object-fit:fill;margin-bottom:3%;filter:drop-shadow(2px 3px 2px #0009)}
+.wide-dimension{margin:8px 0 0 9%;border-top:1px solid #a68c77;text-align:center;padding-top:.28rem;color:#f5dbbd;font-size:.79rem}
+.wide-preview[hidden],.wide-front [hidden]{display:none}
 .visual-photo figcaption{padding:11px 10px;font-size:12px}
 .option-title{font-size:14px;font-weight:850;margin:0 0 10px;display:block}
 .variant-options{display:grid;gap:9px;margin-bottom:24px}
@@ -67,6 +77,8 @@ footer{border-top:1px solid #624637;padding:25px 0}footer .wrap{display:flex;jus
 <div class="grid2">
 <article class="card"><h3>STX + Locker 18</h3><p>Der SandenVendo G-Snack Design Touch STX übernimmt Snacks und Getränke. Der Locker 18 ergänzt separat entnehmbare Waren, etwa verpackte Backwaren. Kühlung und geeignete Fachgrößen werden je Sortiment geprüft.</p><a href="kontakt.html?projektcheck=1&amp;quelle=verkaufscontainer&amp;thema=24%2F7-Kiosk&amp;paket=STX%20%2B%20Locker%2018">Dieses Paket anfragen</a></article>
 <article class="card"><h3>STX + KSX Slave</h3><p>Der SandenVendo G-Snack Design Touch STX ist als Hauptgerät vorgesehen. Der G-Snack KSX Slave ergänzt weitere Plätze für geeignete Snacks und Getränke. Geräteausführung und Anbindung klären wir im Angebot.</p><a href="kontakt.html?projektcheck=1&amp;quelle=verkaufscontainer&amp;thema=24%2F7-Kiosk&amp;paket=STX%20%2B%20KSX%20Slave">Dieses Paket anfragen</a></article>
+<article class="card"><h3>20 Fuß · STX + KSX + DS9</h3><p>Ein STX als Hauptgerät, ergänzt durch einen KSX für Snacks und einen DS9 für Getränke.</p><a href="?variante=20-fuss-3#konfigurieren">Diese Variante konfigurieren</a></article>
+<article class="card"><h3>20 Fuß · STX + 2 × KSX + DS9</h3><p>Ein STX mit zwei KSX für mehr Snackauswahl und einem DS9 für Getränke.</p><a href="?variante=20-fuss-4#konfigurieren">Diese Variante konfigurieren</a></article>
 </div><p class="muted">Geräte, Kartenzahlung, Lieferung und Aufstellung stimmen wir im individuellen Angebot ab. <a href="referenzen.html#automatenreihe">Anordnung mehrerer Automaten im Praxisfoto ansehen</a></p>
 </div></section>
 <section class="section"><div class="wrap"><div class="section-heading"><span class="eyebrow">Planungsmerkmale</span><h2>Ein Standortkonzept besteht aus mehr als Automaten.</h2></div><div class="grid2">
@@ -80,6 +92,8 @@ footer{border-top:1px solid #624637;padding:25px 0}footer .wrap{display:flex;jus
 <div><span class="option-title">Automatenausführung</span><div class="variant-options">
 <label class="variant-option"><input type="radio" name="layout" value="SandenVendo G-Snack Design Touch STX mit Locker 18 (Schließfachsystem)" data-photo="photo-source" checked><span><strong>SandenVendo STX + Locker 18</strong><small>Touch-Snackautomat mit separaten Schließfächern</small></span></label>
 <label class="variant-option"><input type="radio" name="layout" value="SandenVendo G-Snack Design Touch STX mit G-Snack KSX Slave" data-photo="photo-ksx"><span><strong>SandenVendo STX + KSX Slave</strong><small>Touch-Snackautomat mit zusätzlichem Spiralautomaten</small></span></label>
+<label class="variant-option"><input type="radio" name="layout" value="SandenVendo STX + KSX + DS9" data-wide="20-fuss-3"><span><strong>STX + KSX + DS9</strong><small>20-Fuß-Container · 3 Automaten</small></span></label>
+<label class="variant-option"><input type="radio" name="layout" value="SandenVendo STX + 2 × KSX + DS9" data-wide="20-fuss-4"><span><strong>STX + 2 × KSX + DS9</strong><small>20-Fuß-Container · 4 Automaten</small></span></label>
 </div>
 <span class="option-title">Akzentfarbe (Rahmen und Front)</span><div class="swatches" role="group" aria-label="Akzentfarbe wählen">
 <label class="swatch" title="Verkehrsrot" style="--swatch:#b92f36"><input type="radio" name="accent" value="Verkehrsrot" data-color="#b92f36" checked><i></i></label>
@@ -97,10 +111,21 @@ footer{border-top:1px solid #624637;padding:25px 0}footer .wrap{display:flex;jus
 <label class="swatch" title="Beige" style="--swatch:#d8cdb5"><input type="radio" name="wall" value="Beige" data-color="#d8cdb5"><i></i></label>
 </div><p class="selection-note">Andere RAL-Farbtöne können angefragt werden. Alle Farben sind digitale Näherungswerte.</p></div>
 <figure class="illustration visual-photo">
-<div class="photo-mode">
+<div class="photo-mode" id="compact-preview">
 <img id="photo-source" src="assets/verkaufscontainer-sandenvendo.webp" width="1120" height="1041" alt="Kompakter Verkaufscontainer mit SandenVendo G-Snack Design Touch STX und Locker 18" decoding="async">
 <img id="photo-ksx" src="assets/verkaufscontainer-stx-ksx.webp" width="1120" height="1041" alt="Kompakter Verkaufscontainer mit SandenVendo G-Snack Design Touch STX und G-Snack KSX Slave" decoding="async" hidden>
 <canvas id="color-preview" width="1120" height="1041" role="img" aria-labelledby="visual-note" hidden></canvas>
+</div>
+<div class="wide-preview" id="wide-preview" hidden>
+  <div class="wide-shell" id="wide-shell">
+    <div class="wide-front">
+      <img src="assets/verkaufscontainer-stx-front.webp" style="--machine-width:18.6%" alt="SandenVendo STX">
+      <img src="assets/kiosk/ksx.webp" style="--machine-width:16.2%" alt="SandenVendo KSX">
+      <img src="assets/kiosk/ksx.webp" style="--machine-width:16.2%" alt="Zweiter SandenVendo KSX" id="wide-extra-ksx" hidden>
+      <img src="assets/verkaufscontainer-ds9-front.webp" style="--machine-width:20.1%" alt="SandenVendo DS9">
+    </div>
+  </div>
+  <p class="wide-dimension">6,06 m Außenlänge</p>
 </div>
 <figcaption id="visual-note">Konzeptansicht mit SandenVendo STX und Locker 18. Farben, Maße und Ausstattung sind unverbindlich.</figcaption></figure></div>
 <form id="container-config"><div class="fields">
@@ -163,17 +188,38 @@ footer{border-top:1px solid #624637;padding:25px 0}footer .wrap{display:flex;jus
  }
  }
  const photos=[$("photo-source"),$("photo-ksx")];
+ const wideDimensions="20 Fuß (ca. 6,06 × 2,44 × 2,59 m, L × B × H)";
+ const layouts=[...document.querySelectorAll('input[name="layout"]')];
+ const requestedVariant=new URLSearchParams(location.search).get("variante");
+ const requestedLayout=layouts.find(layout=>layout.dataset.wide===requestedVariant);
+ if(requestedLayout) requestedLayout.checked=true;
+
+ function containerSize(){
+  return chosen("layout").dataset.wide ? wideDimensions : "Kompaktcontainer";
+ }
  function refreshStyle(){
-  const photo=$(chosen("layout").dataset.photo);
+  const layout=chosen("layout");
+  const isWide=Boolean(layout.dataset.wide);
+  $("compact-preview").hidden=isWide;
+  $("wide-preview").hidden=!isWide;
+  if(isWide){
+   const shell=$("wide-shell");
+   shell.style.setProperty("--frame",chosen("accent").dataset.color);
+   shell.style.setProperty("--wall",chosen("wall").dataset.color);
+   $("wide-extra-ksx").hidden=layout.dataset.wide!=="20-fuss-4";
+   $("visual-note").textContent=`Schematische Ansicht: ${layout.value}. Standard-Außenmaße: ${wideDimensions}. Ausbau und Aufstellung werden individuell geplant.`;
+   return;
+  }
+  const photo=$(layout.dataset.photo);
   const canvas=$("color-preview");
   canvas.hidden=true;
   photos.forEach(img=>{img.hidden=img!==photo;});
   const combination=photo.id==="photo-source"?"Locker 18":"KSX Slave";
   $("visual-note").textContent=`Konzeptansicht mit SandenVendo STX und ${combination}. Farben, Maße und Ausstattung sind unverbindlich.`;
   tintPhoto(photo,canvas);
- }const clean=s=>String(s||"").replace(/[\x00-\x1f]/g," ").trim();function summary(){return "Verkaufscontainer – Projektanfrage\nNutzung: "+$("use").value+"\nAutomatenkombination: "+chosen("layout").value+"\nStellfläche: "+$("space").value+"\nAusführung: "+chosen("layout").value+"\nRahmenfarbe: "+chosen("accent").value+"\nAußenwandfarbe: "+chosen("wall").value+"\nZahlung: "+$("payment").value+"\nStandort: "+(clean($("location").value)||"Noch offen")+"\nZeitraum: "+$("timing").value+"\nWeitere Wünsche: "+(clean($("requirements").value)||"Keine Angaben")+"\nHinweis: Konzeptwunsch, technische Machbarkeit und Leistungsumfang sind zu prüfen."}function render(){$("preview").textContent=summary()}fields.forEach(id=>$(id).addEventListener(id==="location"||id==="requirements"?"input":"change",render));document.querySelectorAll('input[name="layout"],input[name="accent"],input[name="wall"]').forEach(x=>x.addEventListener("change",()=>{refreshStyle();render()}));$("container-config").addEventListener("submit",e=>{e.preventDefault();const target=new URL("kontakt.html?projektcheck=1&quelle=verkaufscontainer&thema=24%2F7-Kiosk",location.href);
-target.searchParams.set("paket",chosen("layout").value);
-try{sessionStorage.setItem("dein-snackautomat.projektcheck-kontext",JSON.stringify({source:"container",summary:summary(),model:chosen("layout").value,location:clean($("location").value),timing:$("timing").value}));}
-catch(_){target.searchParams.set("beratung",["Verkaufscontainer","Nutzung: "+$("use").value,"Stellfläche: "+$("space").value,"Rahmenfarbe: "+chosen("accent").value,"Außenwandfarbe: "+chosen("wall").value,"Zahlung: "+$("payment").value].join("\n"));}
+ }const clean=s=>String(s||"").replace(/[\x00-\x1f]/g," ").trim();function summary(){return "Verkaufscontainer – Projektanfrage\nNutzung: "+$("use").value+"\nAutomatenkombination: "+chosen("layout").value+"\nStellfläche: "+$("space").value+"\nContainerformat: "+containerSize()+"\nRahmenfarbe: "+chosen("accent").value+"\nAußenwandfarbe: "+chosen("wall").value+"\nZahlung: "+$("payment").value+"\nStandort: "+(clean($("location").value)||"Noch offen")+"\nZeitraum: "+$("timing").value+"\nWeitere Wünsche: "+(clean($("requirements").value)||"Keine Angaben")+"\nHinweis: Konzeptwunsch, technische Machbarkeit und Leistungsumfang sind zu prüfen."}function render(){$("preview").textContent=summary()}fields.forEach(id=>$(id).addEventListener(id==="location"||id==="requirements"?"input":"change",render));document.querySelectorAll('input[name="layout"],input[name="accent"],input[name="wall"]').forEach(x=>x.addEventListener("change",()=>{refreshStyle();render()}));$("container-config").addEventListener("submit",e=>{e.preventDefault();const target=new URL("kontakt.html?projektcheck=1&quelle=verkaufscontainer&thema=24%2F7-Kiosk",location.href);
+target.searchParams.set("paket",chosen("layout").value+(chosen("layout").dataset.wide?" · 20 Fuß":""));
+try{sessionStorage.setItem("dein-snackautomat.projektcheck-kontext",JSON.stringify({source:"container",summary:summary(),model:target.searchParams.get("paket"),location:clean($("location").value),timing:$("timing").value}));}
+catch(_){target.searchParams.set("beratung",["Verkaufscontainer","Containerformat: "+containerSize(),"Nutzung: "+$("use").value,"Stellfläche: "+$("space").value,"Rahmenfarbe: "+chosen("accent").value,"Außenwandfarbe: "+chosen("wall").value,"Zahlung: "+$("payment").value].join("\n"));}
 location.assign(target)});photos.forEach(img=>img.addEventListener("load",refreshStyle));refreshStyle();render()})();</script>
 </body></html>
