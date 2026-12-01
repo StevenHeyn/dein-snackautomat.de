@@ -12,14 +12,84 @@
 <style id="new-brand-logo-css">a.new-brand-logo{display:inline-flex!important;align-items:center!important;flex:none!important;text-decoration:none!important}a.new-brand-logo:before,a.new-brand-logo:after{display:none!important}a.new-brand-logo img{display:block;width:clamp(165px,20vw,250px);max-height:72px;height:auto;object-fit:contain}@media(max-width:620px){a.new-brand-logo img{width:185px;max-height:60px}}</style><style id="preview-brand">
 body{background:#120e0d;color:#f5eee8}header,footer{background:#080809;color:#f5eee8;border-bottom:1px solid #73513b}header nav a{color:#f5eee8}header nav a[aria-current]{color:#df9b54}
 h1{color:#f5eee8}main>p,.planner-steps{color:#d7c4b5}.eyebrow{color:#df9b54}.button,.planner-tabs button[aria-selected="true"]{background:#df9b54;border-color:#df9b54;color:#261507}.button.secondary{background:#30221c;color:#f5eee8}.planner-tabs button{background:#211916;color:#f5eee8;border-color:#73513b}.frame{border-color:#73513b}footer a{color:#eeb985}
-</style><script src="../projektcheck.js" defer></script><style>.kiosk-project{margin-block:1.5rem;padding:1.25rem;border:1px solid #73513b;border-radius:1rem;background:#211916}.kiosk-project h2{margin-top:0}.kiosk-project a{color:#edb985}.kiosk-project input{background:#15110f;color:#f5eee8;border:1px solid #73513b;border-radius:.5rem;padding:.65rem;font:inherit;width:min(100%,12rem)}.kiosk-project label{display:block;margin-bottom:.5rem}.kiosk-project .actions{align-items:center}.kiosk-packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.kiosk-packages article{padding:1rem;background:#211916;border:1px solid #73513b;border-radius:.8rem}.kiosk-packages h3{margin-top:0;color:#f5eee8}</style></head>
+</style><script src="../projektcheck.js" defer></script><style>.kiosk-project{margin-block:1.5rem;padding:1.25rem;border:1px solid #73513b;border-radius:1rem;background:#211916}.kiosk-project h2{margin-top:0}.kiosk-project a{color:#edb985}.kiosk-project input{background:#15110f;color:#f5eee8;border:1px solid #73513b;border-radius:.5rem;padding:.65rem;font:inherit;width:min(100%,12rem)}.kiosk-project label{display:block;margin-bottom:.5rem}.kiosk-project .actions{align-items:center}.kiosk-packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.kiosk-packages article{padding:1rem;background:#211916;border:1px solid #73513b;border-radius:.8rem}.kiosk-packages h3{margin-top:0;color:#f5eee8}</style><link rel="stylesheet" href="modulplaner.css">
+<script src="modulplaner.js" defer></script>
+</head>
 <body>
 <header><a class="new-brand-logo" href="../index.html" aria-label="dein-snackautomat.de Startseite"><img src="../assets/dein-snackautomat-logo-neu.svg" alt="dein-snackautomat.de" width="250" height="83"></a><nav aria-label="Hauptnavigation"><a href="../index.html">Startseite</a><a href="../shop.html">B2B-Shop</a><a href="./" aria-current="page">2D-/3D-Konfigurator</a><a href="../wissen.html">Wissensdatenbank</a><a href="../verkaufscontainer.html">Verkaufscontainer</a><a href="../spiralkonfigurator.html">Spiralkonfigurator</a><a href="../kontakt.html">Kontakt</a></nav></header>
 <main>
 <span class="eyebrow">Für Unternehmer · 24/7-Kiosk-Studio</span>
 <h1>Plane deinen eigenen 24/7-Kiosk</h1>
-<p>Gib deine Raummaße ein, zeichne Wände und platziere Automaten in 2D oder 3D. Deinen gespeicherten Grundriss kannst du anschließend zur Prüfung mitschicken.</p>
-<div class="frame" id="planner-panel"><iframe src="https://dein-snackautomat-kiosk-studio.vercel.app/" title="Interaktiver 24/7-Kiosk-Konfigurator" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
+<p>Kombiniere SandenVendo-Module, plane die Ausstattung und prüfe, wie viel Platz dein Kiosk braucht.</p>
+<nav class="kiosk-jumps" aria-label="Kiosk planen">
+  <a class="button" href="#module">Module konfigurieren</a>
+  <a class="button secondary" href="#grundriss">Zum 2D-/3D-Grundriss</a>
+</nav>
+<section id="module" class="module-studio" aria-labelledby="module-title" hidden>
+  <form id="module-form">
+    <div class="module-stage">
+      <div class="module-canvas-header">
+        <div><h2 id="module-title">Deine Automatenfront</h2><p>Modulare Anlage mit SandenVendo MMV-Terminal</p></div>
+        <button id="module-theme" type="button" aria-pressed="false">Dunkle Vorschau</button>
+      </div>
+      <figure class="module-canvas" id="module-canvas">
+        <div id="module-front" class="module-front"></div>
+        <figcaption>Geräteansicht mit Herstellerbildern. Die Aufstellung ist schematisch.</figcaption>
+      </figure>
+      <dl class="module-metrics" aria-live="polite">
+        <div><dt>Gerätebreite</dt><dd id="module-width"></dd></div>
+        <div><dt>Verkaufsmodule</dt><dd id="module-count"></dd></div>
+        <div><dt>Max. Leistungsaufnahme</dt><dd id="module-power"></dd></div>
+      </dl>
+      <p class="module-note">Summen laut Datenblättern. Plane zusätzlich Platz für Einhausung, Abstände und Servicezugang ein.</p>
+    </div>
+    <div class="module-controls">
+      <nav class="module-steps" aria-label="Konfigurationsschritte">
+        <button type="button" data-step="0" aria-current="step">Geräte</button>
+        <button type="button" data-step="1">Ausstattung</button>
+        <button type="button" data-step="2">Projektanfrage</button>
+      </nav>
+      <section data-panel="0" aria-labelledby="devices-title">
+        <h3 id="devices-title" tabindex="-1">Wähle deine Verkaufsmodule</h3>
+        <div id="module-catalog" class="module-catalog"></div>
+        <p id="module-capacity" role="status"></p>
+        <div class="module-actions"><button type="reset">Zurücksetzen</button><button type="button" data-step="1" class="button">Ausstattung wählen</button></div>
+      </section>
+      <section data-panel="1" aria-labelledby="equipment-title" hidden>
+        <h3 id="equipment-title" tabindex="-1">Einhausung, Design und Zahlung</h3>
+        <fieldset class="equipment"><legend>Gestaltung</legend>
+          <label><input type="checkbox" name="extra" value="Einhausung"> Einhausung</label>
+          <label><input type="checkbox" name="extra" value="Individuelle Folierung"> Individuelle Folierung</label>
+        </fieldset>
+        <fieldset class="equipment"><legend>Bargeld und Service</legend>
+          <label><input type="checkbox" name="extra" value="Münzwechsler"> Münzwechsler</label>
+          <label><input type="checkbox" name="extra" value="Banknotenleser"> Banknotenleser</label>
+          <label><input type="checkbox" name="extra" value="Altersprüfung"> Altersprüfung prüfen</label>
+          <label><input type="checkbox" name="extra" value="Lieferung und Aufstellung"> Lieferung und Aufstellung</label>
+        </fieldset>
+        <label class="module-select">Kartenzahlung &amp; Telemetrie
+          <select name="terminal"><option>Beratung gewünscht</option><option>Nayax Onyx prüfen</option><option>SenVend UX700 prüfen</option><option>Ohne zusätzliches Kartenterminal</option></select>
+        </label>
+        <p class="module-note">Wir prüfen die technische Anbindung und den Lieferumfang für deine Kombination.</p>
+        <div class="module-actions"><button type="button" data-step="0">Zurück</button><button type="button" class="button" data-step="2">Auswahl prüfen</button></div>
+      </section>
+      <section data-panel="2" aria-labelledby="request-title" hidden>
+        <h3 id="request-title" tabindex="-1">Deine Auswahl auf einen Blick</h3>
+        <pre id="module-summary"></pre>
+        <label class="module-select">PLZ des geplanten Standorts (optional)
+          <input name="plz" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="z. B. 25499">
+        </label>
+        <div class="module-actions"><button type="button" data-step="1">Zurück</button><button type="submit" class="button" id="module-submit">Projektcheck mit Auswahl starten</button></div>
+        <p id="module-request-note" role="status"></p>
+      </section>
+    </div>
+  </form>
+</section>
+<section id="grundriss" aria-labelledby="floorplan-title">
+  <h2 id="floorplan-title">Kiosk im Grundriss planen</h2>
+  <p>Zeichne Wände und platziere deine Geräte im 2D-/3D-Studio. Modulwahl und Grundriss lassen sich im Projektcheck zusammen einreichen.</p>
+  <div class="frame" id="planner-panel"><iframe src="https://dein-snackautomat-kiosk-studio.vercel.app/" title="Interaktiver 24/7-Kiosk-Konfigurator" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></div>
+</section>
 <section class="kiosk-project" aria-labelledby="kiosk-project-title">
   <h2 id="kiosk-project-title">Diesen Kiosk prüfen lassen</h2>
   <p>Im Planer findest du „Projekt speichern (JSON)“. Im Projektcheck kannst du die Datei samt Raummaßen, Automaten und Wänden hinzufügen.</p>
