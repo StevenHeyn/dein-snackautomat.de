@@ -191,6 +191,7 @@
   submit.textContent = "Projektcheck anfragen";
   field("konfiguration").value = (query.get("paket") || query.get("produkt") || "").slice(0, 180);
   const message = field("nachricht");
+  if (source === "kiosk") message.value = (query.get("planung") || "").slice(0, 3900);
   // Context from existing tools remains editable and is included in the request.
   const note = document.createElement("span");
   note.textContent = "Ergänzungen oder übernommene Planung";
