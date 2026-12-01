@@ -191,6 +191,16 @@
   submit.textContent = "Projektcheck anfragen";
   field("konfiguration").value = (query.get("paket") || query.get("produkt") || "").slice(0, 180);
   const message = field("nachricht");
+  const industries = {
+    hotel: { title: "Snackautomaten für Hotels", prompts: ["Zimmerzahl oder Gästezahl", "Aufstellort im Haus", "Gewünschtes Sortiment"] },
+    betriebsverpflegung: { title: "Automaten für Betriebsverpflegung", prompts: ["Mitarbeitende je Schicht", "Schichtzeiten und Pausen", "Gewünschtes Sortiment"] }
+  };
+  if (source === "catalog" && Object.hasOwn(industries, query.get("branche"))) {
+    const industry = industries[query.get("branche")];
+    field("konfiguration").value = industry.title;
+    message.value = ["Branchenanfrage · " + industry.title, "", ...industry.prompts.map(prompt => prompt + ": ")].join("\n");
+    byId("contact-title").textContent = "Projektcheck · " + industry.title;
+  }
   if (source === "kiosk") message.value = (query.get("planung") || "").slice(0, 3900);
   // Context from existing tools remains editable and is included in the request.
   const note = document.createElement("span");
