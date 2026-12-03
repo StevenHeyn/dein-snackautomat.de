@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>Mitgliederbereich | dein-snackautomat.de</title>
-  <link rel="stylesheet" href="mitglieder.css?v=20261130-newsletter">
+  <link rel="stylesheet" href="mitglieder.css?v=20261203-profil">
   <script src="mitglieder-config.js" defer></script>
-  <script src="mitglieder.js?v=20261130-newsletter" defer></script>
+  <script src="mitglieder.js?v=20261203-profil" defer></script>
 </head>
 <body class="member-dashboard">
   <header class="dashboard-header">
@@ -39,6 +39,23 @@
         <button id="submit" type="submit">Anmelden</button>
         <button id="forgot-password" class="account-link" type="button" hidden>Passwort vergessen?</button>
         <button id="back-to-login" class="account-link" type="button" hidden>Zur Anmeldung</button>
+      </form>
+    </section>
+    <section id="profile" hidden aria-labelledby="profile-heading">
+      <h2 id="profile-heading" tabindex="-1">Dein Geschäftsprofil</h2>
+      <form id="profile-form">
+        <label>Vor- und Nachname<input name="full_name" autocomplete="name" maxlength="160" required></label>
+        <label>Firmenname<input name="company_name" autocomplete="organization" maxlength="200" required></label>
+        <label>Straße und Hausnummer<input name="street_address" autocomplete="address-line1" maxlength="240" required></label>
+        <div class="address-row">
+          <label>Postleitzahl<input name="postal_code" autocomplete="postal-code" maxlength="16" required></label>
+          <label>Ort<input name="city" autocomplete="address-level2" maxlength="120" required></label>
+        </div>
+        <label>Telefonnummer<input name="phone" type="tel" autocomplete="tel" maxlength="40" required></label>
+        <label id="profile-invite-field" hidden>Einladungscode<input name="invite_code" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64"></label>
+        <a href="datenschutz.html#mitgliedskonto">Datenschutz zum Mitgliedskonto</a>
+        <p id="profile-error" role="alert" hidden></p>
+        <button id="save-profile" type="submit">Speichern und Mitgliederbereich öffnen</button>
       </form>
     </section>
     <section id="tools" hidden aria-label="Vending Academy und Werkzeuge">

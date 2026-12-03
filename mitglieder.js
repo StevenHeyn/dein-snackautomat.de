@@ -5,6 +5,15 @@
   const isProtectedPage = document.body.hasAttribute("data-member-page");
   const pendingInvite = "dein-snackautomat.pending-member-invite";
 
+  // Carry proof of the invitation across devices without putting its shared code in the account.
+  async function inviteReceipt(code, email) {
+    const encoder = new TextEncoder();
+    const digest = await crypto.subtle.digest("SHA-256", encoder.encode(code));
+    const key = await crypto.subtle.importKey("raw", digest, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(email.trim().toLowerCase()));
+    return Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
   async function showNewsletterPrompt(newsletter, userId) {
     const day = 86_400_000;
     const key = "dein-snackautomat.newsletter-reminder." + userId;
@@ -147,13 +156,24 @@
     const newsletterVersion = "newsletter-v1";
     let newsletterAvailable = false;
     let mode;
-    let loggedIn = Boolean(session);
+    let currentUser = session?.user;
+    const profile = byId("profile");
+    const profileForm = byId("profile-form");
+    const profileError = byId("profile-error");
+    const profileInvite = profileForm.elements.namedItem("invite_code");
+    const saveProfile = byId("save-profile");
+
+    function requireProfileInvite(required) {
+      byId("profile-invite-field").hidden = !required;
+      profileInvite.required = required;
+      profileInvite.disabled = !required;
+    }
 
     function setMode(next) {
       mode = next;
       const needsEmail = ["login", "register", "request-reset"].includes(next);
       const needsPassword = ["login", "register", "set-password"].includes(next);
-      const needsCode = ["register", "redeem"].includes(next);
+      const needsCode = next === "register";
       const newPassword = next === "register" || next === "set-password";
       modes.hidden = next !== "login" && next !== "register";
       byId("email-field").hidden = !needsEmail;
@@ -173,7 +193,6 @@
       submit.textContent = {
         login: "Anmelden",
         register: "Konto erstellen",
-        redeem: "Einladung einlösen",
         "request-reset": "Link zum Zurücksetzen anfordern",
         "set-password": "Neues Passwort speichern"
       }[next];
@@ -240,13 +259,9 @@
       return Boolean(data);
     }
 
-    async function redeem(code) {
-      const { data, error: redeemError } = await client.rpc("redeem_member_invite", { code });
-      if (redeemError) throw redeemError;
-      return data === true;
-    }
-
     function showTools() {
+      profile.hidden = true;
+      profileForm.reset();
       sessionStorage.removeItem(pendingInvite);
       if (destination) {
         location.replace(destination);
@@ -260,25 +275,70 @@
     }
 
     async function showAccount() {
-      logout.hidden = !loggedIn;
-      if (loggedIn && await membership()) {
+      logout.hidden = !currentUser;
+      if (currentUser && await membership()) {
         showTools();
         return;
       }
-      const savedCode = sessionStorage.getItem(pendingInvite);
-      if (loggedIn && savedCode) {
-        sessionStorage.removeItem(pendingInvite);
-        if (await redeem(savedCode)) {
+      if (currentUser?.email_confirmed_at) {
+        byId("account").hidden = true;
+        requireProfileInvite(!currentUser.user_metadata?.member_invite_receipt && !sessionStorage.getItem(pendingInvite));
+        profile.hidden = false;
+        status.textContent = "Deine E-Mail-Adresse ist bestätigt. Ergänze deine Kontaktdaten, um den Mitgliederbereich zu öffnen.";
+        byId("profile-heading").focus();
+        return;
+      }
+      setMode("login");
+      byId("account").hidden = false;
+      status.textContent = currentUser
+        ? "Bestätige deine E-Mail-Adresse über den Link in deinem Postfach."
+        : "Melde dich an oder registriere dich mit einem Einladungscode.";
+    }
+
+    profileForm.addEventListener("input", (event) => {
+      event.target.setCustomValidity("");
+      profileError.hidden = true;
+    });
+
+    profileForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (saveProfile.disabled) return;
+      for (const input of profileForm.querySelectorAll("input:enabled")) {
+        input.value = input.value.trim();
+        if (input.name === "phone" && input.value) {
+          const digits = input.value.replace(/[^0-9]/g, "");
+          if (!/^[+0-9() ./-]+$/.test(input.value) || digits.length < 6 || digits.length > 20) {
+            input.setCustomValidity("Gib eine Telefonnummer mit 6 bis 20 Ziffern ein.");
+          }
+        }
+      }
+      if (!profileForm.reportValidity()) return;
+      saveProfile.disabled = true;
+      profileError.hidden = true;
+      try {
+        const fields = Object.fromEntries(new FormData(profileForm));
+        fields.invite_code = fields.invite_code || sessionStorage.getItem(pendingInvite) || null;
+        const { data: result, error: profileSaveError } = await client.rpc("complete_member_registration", fields);
+        if (profileSaveError) throw profileSaveError;
+        if (result === "member") {
           showTools();
           return;
         }
+        if (result === "invite_required") {
+          sessionStorage.removeItem(pendingInvite);
+          requireProfileInvite(true);
+          profileError.textContent = "Gib einen gültigen Einladungscode ein. Deine Angaben stehen noch im Formular.";
+          profileInvite.focus();
+        } else {
+          profileError.textContent = "Melde dich erneut mit deiner bestätigten E-Mail-Adresse an.";
+        }
+      } catch {
+        profileError.textContent = "Deine Angaben konnten gerade nicht gespeichert werden. Bitte versuche es erneut.";
+      } finally {
+        saveProfile.disabled = false;
       }
-      setMode(loggedIn ? "redeem" : "login");
-      byId("account").hidden = false;
-      status.textContent = loggedIn
-        ? "Gib deinen Einladungscode ein, um den Mitgliederbereich freizuschalten."
-        : "Melde dich an oder registriere dich mit einem Einladungscode.";
-    }
+      profileError.hidden = false;
+    });
 
     modes.addEventListener("click", (event) => {
       const next = event.target.closest("button")?.dataset.mode;
@@ -334,11 +394,6 @@
           return;
         }
         const code = invite.value.trim().toLowerCase();
-        if (mode === "redeem") {
-          if (await redeem(code)) showTools();
-          else status.textContent = "Dieser Einladungscode ist ungültig oder wurde deaktiviert.";
-          return;
-        }
         const credentials = { email: email.value.trim(), password: password.value };
         if (mode === "register") {
           const { data, error: inviteError } = await client.rpc("member_invite_available", { code });
@@ -350,31 +405,33 @@
           const { data: registration, error: registrationError } = await client.auth.signUp({
             ...credentials, options: {
               emailRedirectTo: location.origin + "/mitglieder.html",
-              ...(newsletterAvailable && newsletterOptIn.checked
-                ? { data: { newsletter_intent: newsletterVersion } } : {})
+              data: {
+                member_invite_receipt: await inviteReceipt(code, credentials.email),
+                ...(newsletterAvailable && newsletterOptIn.checked ? { newsletter_intent: newsletterVersion } : {})
+              }
             }
           });
           if (registrationError) throw registrationError;
           newsletterOptIn.checked = false;
-          sessionStorage.setItem(pendingInvite, code);
+          sessionStorage.removeItem(pendingInvite);
           invite.value = "";
           password.value = "";
           if (registration.session) {
-            loggedIn = true;
+            currentUser = registration.session.user;
             await showAccount();
           } else {
             setMode("login");
-            status.textContent = "Bestätige deine E-Mail-Adresse über den Link in deinem Postfach. Kehre danach bei Bedarf hierher zurück und melde dich an. Halte deinen Einladungscode bereit.";
+            status.textContent = "Öffne den Bestätigungslink in deinem Postfach. Danach ergänzt du dein Geschäftsprofil und erhältst Zugang zu den Werkzeugen.";
           }
           return;
         }
-        const { error: loginError } = await client.auth.signInWithPassword(credentials);
+        const { data: login, error: loginError } = await client.auth.signInWithPassword(credentials);
         if (loginError) {
           status.textContent = "Die Anmeldung ist fehlgeschlagen. Prüfe E-Mail-Adresse, Passwort und E-Mail-Bestätigung.";
           return;
         }
         password.value = "";
-        loggedIn = true;
+        currentUser = login.user;
         await showAccount();
       } catch {
         status.textContent = "Der Vorgang konnte gerade nicht abgeschlossen werden. Bitte versuche es erneut.";

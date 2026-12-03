@@ -57,14 +57,18 @@ input { width: 100%; background: white; color: inherit; }
 }
 .dashboard-intro p, .member-dashboard footer { color: var(--dashboard-muted); }
 .dashboard-intro p { margin: .9rem 0 0; }
-.member-dashboard #account {
+.member-dashboard #account, .member-dashboard #profile {
   width: min(100%, 31rem);
   padding: clamp(1rem, 4vw, 1.75rem);
   border: 1px solid var(--dashboard-line);
   border-radius: 1rem;
   background: #211916;
 }
-.member-dashboard #member-form { max-width: none; margin-bottom: 0; }
+.member-dashboard #profile h2 { margin: 0; }
+.address-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .75rem; }
+.address-row input { min-width: 0; }
+#profile-error { margin: 0; color: #ffb6a4; }
+.member-dashboard #member-form, .member-dashboard #profile-form { max-width: none; margin-bottom: 0; }
 .member-dashboard input { background: #15110f; border-color: #816249; }
 .member-dashboard button {
   background: var(--dashboard-accent);

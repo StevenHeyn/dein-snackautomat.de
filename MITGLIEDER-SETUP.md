@@ -2,6 +2,10 @@
 
 Der Mitgliederbereich verwendet das Projekt dein-snackautomat-mitglieder für Anmeldung, E-Mail-Bestätigung und geschützte Inhalte. Hinterlege nur den Publishable Key in `mitglieder-config.js`. Die Vending Academy hat ihre eigene Website-Konfiguration.
 
+## Registrierung und Geschäftsprofil
+
+Das Grundschema steht in `mitglieder-schema.sql`. Danach `mitglieder-gemeinsamer-code.sql` ausführen. Nach der E-Mail-Bestätigung schaltet die Datenbank neue Mitglieder erst frei, wenn Einladung und vollständiges Geschäftsprofil vorliegen. Kontaktdaten stehen in `member_private.profiles`. Die Freischaltung und das Profil werden gemeinsam gespeichert. Der Zeitpunkt in `site_members.joined_at` zählt damit für die tägliche Anmeldeauswertung. Vor der Umstellung freigeschaltete Mitglieder behalten ihren Zugang.
+
 ## Gemeinsamen Einladungscode wechseln
 
 Im Supabase SQL Editor ausführen. Die Abfrage ersetzt den bisherigen gemeinsamen Code. Der neue Code gilt für beliebig viele Registrierungen, bis er erneut gewechselt wird. Bestehende Mitgliedschaften bleiben gültig.
