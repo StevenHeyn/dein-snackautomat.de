@@ -48,12 +48,11 @@
           <p>Erhalte Tipps, Neuigkeiten und Angebote rund um Verkaufsautomaten. Jederzeit abmeldbar.</p>
           <div class="actions">
             <button type="button" class="subscribe">Newsletter abonnieren</button>
-            <button type="button" class="dismiss">Später</button>
+            <button type="button" class="dismiss">30 Tage ausblenden</button>
             <a href="/datenschutz.html#newsletter">Datenschutz zum Newsletter</a>
           </div>
           <p role="status"></p>
         </div>`;
-      localStorage.setItem(key, String(Date.now() + 7 * day));
       const footer = document.querySelector("footer");
       if (footer) footer.before(reminder);
       else document.body.append(reminder);
@@ -62,7 +61,7 @@
       const dismiss = content.querySelector(".dismiss");
       const message = content.querySelector('[role="status"]');
       dismiss.addEventListener("click", () => {
-        localStorage.setItem(key, String(Date.now() + 30 * day));
+        try { localStorage.setItem(key, String(Date.now() + 30 * day)); } catch { /* Hide for this page. */ }
         reminder.remove();
       });
       subscribe.addEventListener("click", async () => {

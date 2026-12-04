@@ -1,0 +1,57 @@
+(() => {
+  const name = "snack_statistik_v1";
+  const channelKey = "dein-snackautomat.projektkanal";
+  let temporary = null;
+  let returnFocus = null;
+  function choice() {
+    if (temporary) return temporary;
+    try {
+      const match = document.cookie.split(/;\s*/).find(value => value.startsWith(name + "="));
+      const value = match?.slice(name.length + 1);
+      return value === "ja" || value === "nein" ? value : null;
+    } catch { return null; }
+  }
+  const allowed = () => choice() === "ja";
+  window.snackStatisticsAllowed = allowed;
+  function clearChannel() {
+    try { sessionStorage.removeItem(channelKey); } catch { /* Storage is optional. */ }
+  }
+  if (!allowed()) clearChannel();
+  const panel = document.createElement("aside");
+  panel.setAttribute("aria-labelledby", "snack-privacy-heading");
+  panel.className = "snack-privacy";
+  panel.innerHTML = `<h2 id="snack-privacy-heading" tabindex="-1">Optionale Anfragestatistik</h2>
+    <p>Mit deiner Zustimmung erfasst dein-snackautomat.de über Supabase, wie Besucher zur Anfrage oder Academy-Registrierung gelangen und ob sie diese abschließen. Dazu speichern wir den Herkunftskanal für diesen Besuch im Browser und verwenden eine zufällige Vorgangsnummer. Alle Funktionen sind auch ohne Statistik verfügbar.</p>
+    <p><a href="/datenschutz.html#statistik">Datenschutzerklärung</a></p>
+    <div><button type="button" value="nein">Ablehnen</button><button type="button" value="ja">Zustimmen</button></div>`;
+  const css = document.createElement("style");
+  css.textContent = `.snack-privacy{position:fixed;z-index:2147483640;bottom:.75rem;left:.75rem;width:min(32rem,calc(100% - 1.5rem));max-height:70vh;overflow:auto;box-sizing:border-box;padding:1.15rem;color:#211916;background:#fff;border:1px solid #73513b;border-radius:.9rem;box-shadow:0 6px 26px #0004;font:1rem/1.45 system-ui,sans-serif;text-align:left}.snack-privacy[hidden]{display:none!important}.snack-privacy h2{margin:0;color:#211916;font:700 1.18rem/1.3 system-ui}.snack-privacy p{color:#362a24;margin:.55rem 0}.snack-privacy a{color:#633414;text-decoration:underline}.snack-privacy div{display:flex;flex-wrap:wrap;gap:.5rem}.snack-privacy button{flex:1;background:#38271e;color:#fff;border:1px solid #38271e;border-radius:.45rem;padding:.65rem .85rem;font:600 1rem system-ui;cursor:pointer}.snack-privacy button:focus-visible,.snack-choice-button:focus-visible{outline:3px solid #b75a1c;outline-offset:2px}.snack-choice-button{font:inherit;text-decoration:underline;color:inherit;background:transparent;border:0;padding:.3em;cursor:pointer}`;
+  document.head.append(css);
+  document.body.append(panel);
+  const privacyPage = location.pathname.endsWith("/datenschutz.html");
+  panel.hidden = privacyPage || choice() !== null;
+  const settings = document.querySelector("[data-statistik-einstellungen]") || document.createElement("button");
+  settings.type = "button";
+  settings.classList.add("snack-choice-button");
+  settings.textContent = "Cookie-Einstellungen";
+  if (!settings.isConnected) (document.querySelector("footer .site-links, footer") || document.body).append(settings);
+  settings.addEventListener("click", () => {
+    returnFocus = settings;
+    panel.hidden = false;
+    panel.querySelector("h2").focus();
+  });
+  panel.addEventListener("click", event => {
+    const value = event.target.closest("button")?.value;
+    if (value !== "ja" && value !== "nein") return;
+    temporary = null;
+    try {
+      document.cookie = name + "=" + value + "; Max-Age=15552000; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+    } catch { /* Keep this choice in memory for the current page. */ }
+    if (choice() !== value) temporary = value;
+    if (!allowed()) clearChannel();
+    panel.hidden = true;
+    document.dispatchEvent(new Event("snack:statistik-auswahl"));
+    if (returnFocus) { returnFocus.focus(); returnFocus = null; }
+  });
+  window.addEventListener("pageshow", () => { if (!allowed()) clearChannel(); });
+})();

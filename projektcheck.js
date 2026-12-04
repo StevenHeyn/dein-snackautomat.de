@@ -1,24 +1,29 @@
 (() => {
   const query = new URLSearchParams(location.search);
   const attributionKey = "dein-snackautomat.projektkanal";
-  const medium = (query.get("utm_medium") || "").toLowerCase();
-  const channel = ["cpc", "ppc", "paidsearch"].includes(medium) ? "paid-search"
-    : ["email", "newsletter"].includes(medium) ? "email"
-    : ["social", "organic_social", "paid_social"].includes(medium) ? "social" : null;
-  try {
-    if (channel) sessionStorage.setItem(attributionKey, channel);
-    else if (document.referrer && !sessionStorage.getItem(attributionKey)) {
-      const host = new URL(document.referrer).hostname;
-      if (/(^|\.)(google\.(de|com)|bing\.com|duckduckgo\.com)$/.test(host)) {
-        sessionStorage.setItem(attributionKey, "organic-search");
+  const allowed = () => window.snackStatisticsAllowed?.() === true;
+  function captureChannel() {
+    if (!allowed()) return;
+    const medium = (query.get("utm_medium") || "").toLowerCase();
+    const channel = ["cpc", "ppc", "paidsearch"].includes(medium) ? "paid-search"
+      : ["email", "newsletter"].includes(medium) ? "email"
+      : ["social", "organic_social", "paid_social"].includes(medium) ? "social" : null;
+    try {
+      if (channel) sessionStorage.setItem(attributionKey, channel);
+      else if (document.referrer && !sessionStorage.getItem(attributionKey)) {
+        const host = new URL(document.referrer).hostname;
+        if (/(^|\.)(google\.(de|com)|bing\.com|duckduckgo\.com)$/.test(host)) {
+          sessionStorage.setItem(attributionKey, "organic-search");
+        }
       }
-    }
-  } catch { /* Attribution is optional. */ }
-
-  const searchChannel = (() => {
+    } catch { /* Attribution is optional. */ }
+  }
+  captureChannel();
+  document.addEventListener("snack:statistik-auswahl", captureChannel);
+  function currentChannel() {
     try { return sessionStorage.getItem(attributionKey) || "unknown"; }
     catch { return "unknown"; }
-  })();
+  }
   const sources = {
     startseite: "home", outdoor: "outdoor", verkaufscontainer: "container",
     kiosk: "kiosk", berater: "advisor", wirtschaftlichkeit: "calculator",
@@ -29,19 +34,20 @@
 
   function track(reference, eventName, entrySource, category) {
     const config = window.SNACK_MEMBERS_CONFIG;
-    if (!reference || !config?.supabaseUrl || !config?.supabasePublishableKey) return;
+    if (!allowed() || !reference || !config?.supabaseUrl || !config?.supabasePublishableKey) return;
     void fetch(config.supabaseUrl + "/rest/v1/rpc/record_project_event", {
       method: "POST",
       headers: { apikey: config.supabasePublishableKey, "Content-Type": "application/json" },
       keepalive: true,
-      body: JSON.stringify({ reference, event_name: eventName, entry_source: entrySource, channel: searchChannel, category })
+      body: JSON.stringify({ reference, event_name: eventName, entry_source: entrySource, channel: currentChannel(), category })
     }).catch(() => { /* An inquiry can be submitted independently of measurement. */ });
   }
 
   if (document.getElementById("auth-form")) {
     let academyReference;
+    document.addEventListener("snack:statistik-auswahl", () => { if (!allowed()) academyReference = null; });
     document.addEventListener("snack:academy-started", () => {
-      academyReference = globalThis.crypto?.randomUUID?.();
+      academyReference = allowed() ? globalThis.crypto?.randomUUID?.() : null;
       track(academyReference, "started", "academy", "academy");
     });
     document.addEventListener("snack:academy-sent", () => {
@@ -64,8 +70,10 @@
   };
   let reference = null;
 
+  document.addEventListener("snack:statistik-auswahl", () => { if (!allowed()) reference = null; });
+
   function startInquiry() {
-    if (reference || !globalThis.crypto?.randomUUID) return;
+    if (!allowed() || reference || !globalThis.crypto?.randomUUID) return;
     reference = crypto.randomUUID();
     track(reference, "started", source, topic());
   }
@@ -75,7 +83,7 @@
     track(reference, "sent", source, topic());
     reference = null;
   });
-  window.snackRequestReference = () => reference;
+  window.snackRequestReference = () => allowed() ? reference : null;
 
   if (query.get("projektcheck") !== "1") {
     form.addEventListener("input", startInquiry);
