@@ -54,7 +54,7 @@ const wanted=new URLSearchParams(location.search).get("modell")||"";
 const p=all.find(x=>x.name===wanted);
 if(p){
 document.title=p.name+" kaufen | Verkaufsautomaten | dein-snackautomat.de";
-const canonical=document.createElement("link");canonical.rel="canonical";canonical.href="https://dein-snackautomat.de/produkt.html?modell="+encodeURIComponent(p.name);document.head.append(canonical);
+const canonical=document.createElement("link");canonical.rel="canonical";canonical.href=p.name==="G-Snack Outdoor" ? "https://dein-snackautomat.de/sandenvendo-g-snack-smx-outdoor.html" : "https://dein-snackautomat.de/produkt.html?modell="+encodeURIComponent(p.name);document.head.append(canonical);
 document.getElementById("title").textContent=p.name;
 document.getElementById("category").textContent=[p.brand, p.type].filter(Boolean).join(" · ");
 document.getElementById("description").textContent=p.desc||"Weitere Informationen erhalten Sie auf Anfrage.";

@@ -23,7 +23,7 @@ function normalize(file,reference){
  url=url.split(/[?#]/)[0];
  try{url=decodeURIComponent(url)}catch{}
  const directory=url.startsWith("/")?"":path.posix.dirname(file);
- let target=path.posix.normalize(path.posix.join(directory,url));
+ let target=path.posix.normalize(path.posix.join(directory,url)).replace(/^\/+/, "") || "index.html";
  if(target.endsWith("/"))target+="index.html";
  if(!path.posix.extname(target)&&!paths.has(target))target=path.posix.join(target,"index.html");
  return target;
