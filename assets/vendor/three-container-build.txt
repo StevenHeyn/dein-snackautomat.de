@@ -1,0 +1,6 @@
+Dependency versions: three@0.187.0, esbuild@0.28.2
+License: three-LICENSE.txt
+Entry: three-container.entry.mjs
+Build in a temporary directory with these exact versions installed:
+esbuild three-container.entry.mjs --bundle --minify --format=iife --global-name=ContainerThree --outfile=three-container.js --legal-comments=inline
+Publish the output to assets/vendor/three-container.js.
