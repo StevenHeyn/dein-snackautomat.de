@@ -5,36 +5,36 @@ window.VENDING_PRODUCTS.push({
   "name": "Outdoor-Vape-Automat",
   "type": "Vape-Automat",
   "desc": "Für Fachhändler, die Basisgeräte und Pods auch außerhalb der Ladenöffnungszeiten anbieten möchten. Bis zu 25 unterschiedliche Artikel lassen sich einzeln anwählen. Zwei Akkus und eine Solarzelle ermöglichen die Standortplanung auch ohne festen Stromanschluss.",
-  "image": "assets/produkte/outdoor-vape-automat/front.webp",
+  "image": "assets/produkte/outdoor-vape-automat/front-freigestellt.webp",
   "gallery": [
     [
       "Frontansicht",
-      "assets/produkte/outdoor-vape-automat/front.webp",
+      "assets/produkte/outdoor-vape-automat/front-freigestellt.webp",
       "Outdoor-Vape-Automat auf dem rollbaren Vorführständer"
     ],
     [
       "Seitenansicht",
-      "assets/produkte/outdoor-vape-automat/standfuss.webp",
+      "assets/produkte/outdoor-vape-automat/standfuss-freigestellt.webp",
       "Gehäusetiefe und rollbarer Standfuß für Innenräume"
     ],
     [
       "Warenschächte",
-      "assets/produkte/outdoor-vape-automat/warenschaechte.webp",
+      "assets/produkte/outdoor-vape-automat/warenschaechte-freigestellt.webp",
       "Geöffneter Automat mit senkrechten Warenschächten und Ausgabemechanik"
     ],
     [
       "Altersprüfung",
-      "assets/produkte/outdoor-vape-automat/alterspruefung.webp",
+      "assets/produkte/outdoor-vape-automat/alterspruefung-freigestellt.webp",
       "Anzeige zur Altersprüfung am Terminal des Vorführgeräts"
     ],
     [
       "Bedienfeld",
-      "assets/produkte/outdoor-vape-automat/bedienfeld.webp",
+      "assets/produkte/outdoor-vape-automat/bedienfeld-freigestellt.webp",
       "Front mit Display, Kartenterminal und Produktausgabe"
     ],
     [
       "Produktauswahl",
-      "assets/produkte/outdoor-vape-automat/auswahltasten.webp",
+      "assets/produkte/outdoor-vape-automat/auswahltasten-freigestellt.webp",
       "Auswahltasten für die einzelnen Artikel unter dem Terminal"
     ]
   ],
