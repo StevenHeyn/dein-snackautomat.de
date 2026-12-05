@@ -72,3 +72,13 @@ Der Cron-Job `senvend-terminal-status-3x` löst die Funktionsaufrufe um 08:00,
 Versandausgänge stehen in `status_private.senvend_state` und
 `status_private.senvend_deliveries`. Technisch nicht eindeutige Versandversuche
 werden protokolliert und nicht automatisch erneut zugestellt.
+
+Der gleiche Job prüft Nayax. `nayax-status.sql` legt dafür eigene Status- und
+Versandtabellen in `status_private` an. Die Nayax-Auswahl umfasst Transaktionen
+und Mobilfunk für Deutschland und die Statusgruppe „Rest of Europe“. Quelle
+ist https://status.nayax.com/. Die Statusmeldungen der beiden Anbieter werden
+unabhängig verarbeitet.
+
+CCV veröffentlicht unter https://onlinepayments.ccvlab.eu/status/ Meldungen
+zum E-Commerce. Für CCV-Zahlungsterminals sowie Televend und Vendon wurde
+keine geeignete öffentliche Terminal-Statusquelle gefunden.

@@ -27,3 +27,24 @@ export function classify(
   if (recent && latest.every(result => result.success)) return "healthy";
   return "unknown";
 }
+
+
+// Nayax's status page lists separate transaction and connectivity components per region.
+const nayaxComponents = new Set(["pdffdl8w4cfq", "mv34zbh5p5xj", "gk1bmtv26npb", "7rk0r22vq4hx"]);
+const affectedStates = new Set(["degraded_performance", "partial_outage", "major_outage"]);
+type Component = { id: string; status: string };
+type NayaxIncident = { status: string; impact?: string; components?: Component[] };
+
+export function classifyNayax(summary: { components?: Component[]; incidents?: NayaxIncident[] }) {
+  if (!Array.isArray(summary?.components) || !Array.isArray(summary?.incidents)) return "unknown";
+  const relevant = summary.components.filter(component => nayaxComponents.has(component.id));
+  const active = summary.incidents.some(incident =>
+    ["investigating", "identified", "monitoring"].includes(incident.status) &&
+    incident.impact !== "maintenance" && incident.impact !== "none" &&
+    incident.components?.some(component => nayaxComponents.has(component.id) &&
+      (affectedStates.has(component.status) || incident.status !== "monitoring"))
+  );
+  if (active || relevant.some(component => affectedStates.has(component.status))) return "affected";
+  if (relevant.length === nayaxComponents.size && relevant.every(component => component.status === "operational")) return "healthy";
+  return "unknown";
+}
