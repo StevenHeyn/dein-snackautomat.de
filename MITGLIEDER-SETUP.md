@@ -57,3 +57,18 @@ unmittelbar vor dem Versand aus `public.member_newsletter_recipients`.
 Jede Ausgabe benötigt den zugehörigen individuellen `unsubscribe_url`.
 Führe Empfänger nicht als dauerhafte Kopie außerhalb dieser Auswahl, damit
 jeder Versand aktuelle Abmeldungen berücksichtigt.
+
+## SenVend-Störungsbenachrichtigungen
+
+`senvend-status.sql` legt die Status- und Versandtabellen an. Die Edge Function
+unter `supabase/functions/senvend-status/` nutzt die öffentlichen Statusdaten
+von SenVend und den vorhandenen Newsletter-SMTP-Zugang. Beim Deployment
+`__SENVEND_TIMER_HASH__` durch den SHA-256-Hash des Cron-Bearer-Tokens ersetzen.
+Das Token selbst liegt im Supabase Vault unter `senvend_status_cron_bearer`.
+Die Funktion prüft dessen Hash selbst.
+
+Der Cron-Job `senvend-terminal-status-3x` löst die Funktionsaufrufe um 08:00,
+14:00 und 20:00 Uhr in der Zeitzone Europe/Berlin aus. Prüfergebnis und
+Versandausgänge stehen in `status_private.senvend_state` und
+`status_private.senvend_deliveries`. Technisch nicht eindeutige Versandversuche
+werden protokolliert und nicht automatisch erneut zugestellt.
