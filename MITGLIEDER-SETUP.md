@@ -82,3 +82,15 @@ unabhängig verarbeitet.
 CCV veröffentlicht unter https://onlinepayments.ccvlab.eu/status/ Meldungen
 zum E-Commerce. Für CCV-Zahlungsterminals sowie Televend und Vendon wurde
 keine geeignete öffentliche Terminal-Statusquelle gefunden.
+
+## Renner & Penner
+
+`renner-penner.sql` legt das Schema `ranking_private` mit der Tabelle
+`machine_rankings` und der Funktion `ranking_private.publish(payload jsonb)` an.
+Die Funktion speichert pro Woche nur Platz und Einstufung je Produkt und Automat
+(keine Umsätze, keine Stückzahlen) und schreibt die fertige Seite nach
+`public.member_pages` unter `/renner-penner.html`. Der Trend vergleicht mit der
+Vorwoche. Die Funktion ist nur für die Service-Rolle aufrufbar.
+
+Eine geplante Aufgabe wertet jeden Montag die SenVend-Verkäufe der letzten
+90 Tage aus und ruft die Funktion mit dem neuen Ranking auf.
