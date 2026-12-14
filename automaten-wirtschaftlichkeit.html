@@ -31,7 +31,17 @@ function amortisation(investment, monthlyResult, finance, valid) {
   if (monthlyResult <= 0) return {status:"no-payback"};
   return {status:"ok", months:investment/monthlyResult};
 }
-function calculate(){const day=val("days"),grossTicket=val("ticket"),vat=val("vat")/100,prodCost=val("cost")/100,fees=val("fees")/100,loss=val("loss")/100,units=val("sales");
+function calculate(){const inputValid=ids.every(id=>el(id).validity.valid && el(id).value.trim()!=="");
+const contact=el("contact");
+if(!inputValid){
+  ["low","base","high","threshold","payback"].forEach(id=>el(id).textContent="–");
+  el("remarks").textContent="Bitte alle Eingaben auf gültige Werte prüfen. Erst dann lässt sich die Kalkulation übernehmen.";
+  el("steps").textContent="";
+  contact.removeAttribute("href");contact.setAttribute("aria-disabled","true");contact.textContent="Bitte zuerst Eingaben prüfen";
+  return;
+}
+contact.removeAttribute("aria-disabled");contact.textContent="Kalkulation im Projektcheck besprechen";
+const day=val("days"),grossTicket=val("ticket"),vat=val("vat")/100,prodCost=val("cost")/100,fees=val("fees")/100,loss=val("loss")/100,units=val("sales");
 const cost=[val("rent"),val("electricity"),val("insurance"),val("finance"),val("other")].reduce((a,b)=>a+b,0),labor=val("hours")*val("hourRate");
 const netPerUnit=grossTicket/(1+vat),contribution=netPerUnit*(1-prodCost-loss)-grossTicket*fees;
 const calc=f=>{const n=units*f*day,gross=n*grossTicket,net=gross/(1+vat),goods=net*prodCost,variable=net*loss+gross*fees,grossProfit=net-goods,profit=grossProfit-variable-cost-labor;return {n,gross,net,goods,variable,grossProfit,profit}};
@@ -39,7 +49,6 @@ const c=calc(1),format=x=>"Bruttoumsatz "+eur(x.gross)+" · Nettoumsatz "+eur(x.
 el("low").textContent=format(calc(.5));el("base").textContent=format(c);el("high").textContent=format(calc(1.5));
 const breakeven=contribution>0&&day>0?Math.ceil((cost+labor)/(contribution*day)):null;el("threshold").textContent=breakeven===null?"Mit diesen Annahmen nicht erreichbar":breakeven+" Verkäufe/Tag zur Deckung der angesetzten Kosten inklusive "+eur(labor)+" bewertetem Eigenaufwand pro Monat.";
 const investment=val("investment"), financeRate=val("finance");
-const inputValid=ids.every(id=>el(id).validity.valid && el(id).value.trim()!=="");
 const payback=amortisation(investment,c.profit,financeRate,inputValid);
 const monthsText=payback.status==="ok"?new Intl.NumberFormat("de-DE",{maximumFractionDigits:1,minimumFractionDigits:1}).format(payback.months)+" Monate (rechnerisch)":({invalid:"Bitte alle Eingaben auf gültige Werte prüfen.",financed:"Bei eingetragener Finanzierung wird keine Barkauf-Amortisation berechnet.",missing:"Trage deine einmalige Investition ein.", "no-payback":"Keine Amortisation bei einem monatlichen Ergebnis von null oder weniger."})[payback.status];
 el("payback").textContent=monthsText;
