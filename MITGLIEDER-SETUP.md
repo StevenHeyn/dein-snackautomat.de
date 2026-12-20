@@ -35,6 +35,10 @@ In Supabase unter **Authentication → URL Configuration** die Site URL auf `htt
 
 Für die Registrierung externer Adressen unter **Authentication → Emails → SMTP Settings** einen eigenen Mailversand einrichten. Den Versand und die Rückleitung mit einer externen Testadresse prüfen, bevor die Website auf das neue Projekt umgestellt wird.
 
+## Einkaufskontakte
+
+Die Kontaktseite wird unter `/einkaufskontakte.html` in `public.member_pages` gepflegt. Persönliche Kontaktdaten gehören nicht in die öffentlichen Dateien oder die Git-Historie.
+
 ## Newsletter für Mitglieder
 
 Das Datenbankschema steht in `mitglieder-newsletter.sql`. Die Edge Function
