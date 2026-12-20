@@ -26,7 +26,26 @@ const presets={
  classic:{w:6,d:8,q:[1,1,1,6,1,1,1,1]},
  premium:{w:9,d:9,q:[2,1,2,9,2,1,2,1]}
 };
-const q={},selected=new Set(options.filter(o=>o.id!=="coffee").map(o=>o.id));
+const securityPackages={
+ none:{name:"Kein Paket",price:0,includes:[]},
+ basic:{name:"Basic",price:2990,includes:["access"]},
+ professional:{name:"Professional",price:5990,includes:["access","cameras"]},
+ premium:{name:"Premium",price:7990,includes:["access","cameras","temperature","network"]}
+};
+const securityOptions=new Set(["access","cameras","temperature","network"]);
+const q={},selected=new Set(options.filter(o=>o.id!=="coffee"&&!securityOptions.has(o.id)).map(o=>o.id));
+let securityPackage="none";
+const securityDescription=()=>securityPackage==="none"?"Kein Paket":securityPackages[securityPackage].name+" · ab "+format(securityPackages[securityPackage].price)+" € netto";
+function syncSecurity(){
+ const included=securityPackages[securityPackage].includes;
+ for(const o of options){
+  const input=byId("option-"+o.id), covered=included.includes(o.id);
+  if(covered)selected.delete(o.id);
+  input.disabled=covered;input.checked=covered||selected.has(o.id);
+  const detail=byId("option-detail-"+o.id);detail.textContent=covered?"Im Sicherheitspaket enthalten":o.detail;
+ }
+}
+
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const format=x=>x.toLocaleString("de-DE",{maximumFractionDigits:2});
 const mm=x=>Math.round(x*1000).toLocaleString("de-DE");
@@ -45,7 +64,8 @@ for(const p of products){
  minus.onclick=()=>set(q[p.id]-1);plus.onclick=()=>set(q[p.id]+1);input.addEventListener("change",()=>set(input.value));
  controls.append(minus,input,plus);row.append(copy,controls);catalog.append(row);
 }
-for(const o of options){let label=document.createElement("label");label.className="option";let input=document.createElement("input");input.type="checkbox";input.checked=selected.has(o.id);input.id="option-"+o.id;let text=document.createElement("span");text.textContent=o.name;let small=document.createElement("small");small.textContent=o.detail;text.append(small);label.append(input,text);optionList.append(label);input.onchange=()=>{input.checked?selected.add(o.id):selected.delete(o.id);render()}}
+for(const o of options){let label=document.createElement("label");label.className="option";let input=document.createElement("input");input.type="checkbox";input.checked=selected.has(o.id);input.id="option-"+o.id;let text=document.createElement("span");text.textContent=o.name;let small=document.createElement("small");small.id="option-detail-"+o.id;small.textContent=o.detail;text.append(small);label.append(input,text);optionList.append(label);input.onchange=()=>{input.checked?selected.add(o.id):selected.delete(o.id);render()}}
+document.querySelectorAll('input[name="security-package"]').forEach(r=>r.addEventListener("change",()=>{if(r.checked&&Object.hasOwn(securityPackages,r.value)){securityPackage=r.value;syncSecurity();render()}}));
 function clearPreset(){document.querySelectorAll(".preset").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-pressed","false")})}
 function applyPreset(k){let p=presets[k];byId("width").value=p.w;byId("depth").value=p.d;products.forEach((v,i)=>{q[v.id]=p.q[i];byId("qty-"+v.id).value=p.q[i]});clearPreset();let b=document.querySelector('[data-preset="'+k+'"]');b.classList.add("active");b.setAttribute("aria-pressed","true");render()}
 document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
@@ -102,17 +122,17 @@ function draw3d(w,d,plan){
  [...plan.placed].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(drawObject);
  ctx.fillStyle="#38322a";ctx.textAlign="center";ctx.font="bold 16px system-ui";ctx.fillText(format(w)+" × "+format(d)+" m · räumliche Konzeptansicht",W/2,H-19);
 }
-function summaryText(){const {w,d}=dimensions(),plan=layout(w,d);return ["24/7-Dorfladen / SB-Supermarkt","Raum: "+format(w)+" × "+format(d)+" m ("+format(w*d)+" m²)","Ausstattung:",...products.filter(p=>q[p.id]>0).map(p=>q[p.id]+" × "+p.name+" | "+p.brand+" "+p.sku+" | "+dim(p)),"Zusatztechnik: "+(options.filter(o=>selected.has(o.id)).map(o=>o.name).join("; ")||"Keine ausgewählt"),"Nicht automatisch platziert: "+plan.unplaced.length+" Stück","Bitte um individuelle Prüfung und unverbindliches Angebot."].join("\n")}
+function summaryText(){const {w,d}=dimensions(),plan=layout(w,d);return ["24/7-Dorfladen / SB-Supermarkt","Raum: "+format(w)+" × "+format(d)+" m ("+format(w*d)+" m²)","Ausstattung:",...products.filter(p=>q[p.id]>0).map(p=>q[p.id]+" × "+p.name+" | "+p.brand+" "+p.sku+" | "+dim(p)),"Sicherheitspaket: "+securityDescription(),"Paketumfang: "+(options.filter(o=>securityPackages[securityPackage].includes.includes(o.id)).map(o=>o.name).join("; ")||"Kein Paket"),"Zusatztechnik: "+(options.filter(o=>selected.has(o.id)).map(o=>o.name).join("; ")||"Keine ausgewählt"),"Nicht automatisch platziert: "+plan.unplaced.length+" Stück","Bitte um individuelle Prüfung und unverbindliches Angebot."].join("\n")}
 function render(){
  const {w,d}=dimensions(),plan=layout(w,d);const count=products.reduce((n,p)=>n+q[p.id],0),foot=products.reduce((n,p)=>n+q[p.id]*p.size[0]*p.size[1],0);
  byId("area").textContent=format(w*d)+" m²";byId("pieces").textContent=count+" Stück";byId("footprint").textContent=format(foot)+" m²";
  const status=byId("layout-status");status.textContent=plan.unplaced.length?plan.unplaced.length+" ausgewählte Einheiten passen nicht in die automatische Anordnung. Raum vergrößern oder Menge anpassen; individuelle Planung möglich.":"Alle ausgewählten Möbel sind schematisch platziert. Verkehrsflächen und Anschlüsse gesondert prüfen.";status.classList.toggle("warning",!!plan.unplaced.length);
  const summary=byId("summary");summary.replaceChildren();for(const p of products.filter(p=>q[p.id]>0)){let item=document.createElement("p");item.textContent=q[p.id]+" × "+p.name+" · "+p.sku;summary.append(item)}
- const n=document.createElement("p");n.textContent=selected.size+" Zusatzoptionen ausgewählt";summary.append(n);
+ byId("security-total").textContent=securityDescription();const n=document.createElement("p");n.textContent=selected.size+" Zusatzoptionen ausgewählt";summary.append(n);
  let legend=byId("legend");legend.replaceChildren();for(const [label,color] of [["Kühlung","#337d91"],["Tiefkühlung","#416293"],["Regale","#58615a"],["Backwaren","#a87740"],["Kasse","#b77143"]]){let span=document.createElement("span"),i=document.createElement("i");i.style.background=color;span.append(i,label);legend.append(span)}
  view==="2d"?draw2d(w,d,plan):draw3d(w,d,plan);
  canvas.setAttribute("aria-label","Schematische "+view.toUpperCase()+"-Vorschau: "+format(w*d)+" Quadratmeter. "+plan.placed.length+" Einheiten platziert, "+plan.unplaced.length+" nicht automatisch platziert.");
 }
 byId("request").onclick=()=>{const p=new URLSearchParams({thema:"24/7-Dorfladen",quelle:"dorfladen",dorfplan:summaryText()});location.href="kontakt.html?"+p.toString()};
-byId("download").onclick=()=>{const {w,d}=dimensions(),quote=s=>'"'+String(s).replaceAll('"','""')+'"';const lines=[["Dorfladen-Konfiguration",format(w)+" × "+format(d)+" m"],["Stück","Hersteller","Artikel","Artikelnummer","B × T × H","Details","Herstellerquelle"],...products.filter(p=>q[p.id]>0).map(p=>[q[p.id],p.brand,p.name,p.sku,dim(p),p.detail,p.source||""]),[],["Zusatzoption"],...options.filter(o=>selected.has(o.id)).map(o=>[o.name]),["Preis auf Anfrage. Vorplanung, technische Prüfung erforderlich."]];const blob=new Blob(["\ufeff"+lines.map(l=>l.map(quote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Dorfladen-Ausstattung.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
-applyPreset("classic");
+byId("download").onclick=()=>{const {w,d}=dimensions(),quote=s=>'"'+String(s).replaceAll('"','""')+'"';const lines=[["Dorfladen-Konfiguration",format(w)+" × "+format(d)+" m"],["Stück","Hersteller","Artikel","Artikelnummer","B × T × H","Details","Herstellerquelle"],...products.filter(p=>q[p.id]>0).map(p=>[q[p.id],p.brand,p.name,p.sku,dim(p),p.detail,p.source||""]),[],["Sicherheitspaket",securityDescription()],["Im Paket enthalten",options.filter(o=>securityPackages[securityPackage].includes.includes(o.id)).map(o=>o.name).join("; ")],["Zusatzoption"],...options.filter(o=>selected.has(o.id)).map(o=>[o.name]),["Gesamtpreis auf Anfrage; Paket-Richtpreis netto zzgl. MwSt. und laufender Gebühren. Vorplanung, technische Prüfung erforderlich."]];const blob=new Blob(["\ufeff"+lines.map(l=>l.map(quote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Dorfladen-Ausstattung.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+syncSecurity();applyPreset("classic");
