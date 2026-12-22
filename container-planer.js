@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), T=window.ContainerThree;
 const fmt=n=>Number(n).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:3});
 const round=n=>Math.round(n*1000)/1000;
 const catalog=[
-["Azkoyen Zensia (Kaffee)",.65,.72,1.83,"coffee",null,true],
+["Necta Barista 600 Touch",.60,.74,1.83,"coffee","barista-600-touch--product-image(2).jpg"],
 ["SandenVendo G-Snack KSX Slave",.98,.845,1.83,"snack","assets/kiosk/ksx.webp"],
 ["SandenVendo G-Drink DT9 Touch",1.215,.845,1.83,"drink",null],
 ["Locker 24 Fächer",.925,.55,1.83,"locker",null,true],
@@ -16,7 +16,6 @@ const catalog=[
 ["SandenVendo G-Drink DS9 Slave",1.215,.845,1.83,"drink","assets/verkaufscontainer-ds9-front.webp"],
 ["SandenVendo G-Frozen FF8",1.026,.845,1.83,"snack","sandenvendo-g-frozen.png"],
 ["Necta Gusto 8",.90,.793,1.83,"snack","gusto-8--product-image.jpg"],
-["Necta Barista 600 Touch",.65,.76,1.83,"coffee",null,true],
 ["Individueller Automat",.9,.8,1.83,"snack",null,true]
 ];
 let devices=[],selected=null,uid=0,view="3d",active=true,roof=false,drag=null,scene,renderer,camera,controls,group,needsRender=true,webgl=false;
@@ -76,7 +75,7 @@ function faceMaterial(d){const key=d.type+"-"+(d.image||"");if(tex.has(key))retu
 if(d.type==="locker"){for(let j=0;j<6;j++)for(let i=0;i<4;i++){ctx.fillStyle="#53666d";ctx.fillRect(16+i*57,16+j*74,53,70);ctx.fillStyle="#dbe4e6";ctx.fillRect(23+i*57,48+j*74,7,10)}}else if(d.type==="coffee"){ctx.fillStyle="#222b30";ctx.fillRect(24,18,208,230);ctx.fillStyle="#b8d5df";ctx.fillRect(55,40,146,78);for(let i=0;i<3;i++){ctx.fillStyle="#e1d8cc";ctx.fillRect(52+i*56,140,38,47)}ctx.fillStyle="#141a1e";ctx.fillRect(60,275,136,135);ctx.fillStyle="#fff";ctx.fillRect(104,335,48,48)}else{ctx.fillStyle="#17282e";ctx.fillRect(17,18,180,360);for(let j=0;j<6;j++){for(let i=0;i<6;i++){ctx.fillStyle=["#dc9d45","#bc5d4c","#a6bbc4","#d7dac1"][ (j+i)%4 ];ctx.fillRect(25+i*28,31+j*54,20,d.type==="drink"?41:30)}ctx.fillStyle="#87969a";ctx.fillRect(17,76+j*54,180,4)}ctx.fillStyle="#151c20";ctx.fillRect(205,55,33,65);ctx.fillStyle="#8cc7d6";ctx.fillRect(210,60,23,36);ctx.fillStyle="#182024";ctx.fillRect(30,395,150,39)}
 let texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;let mat=new T.MeshStandardMaterial({map:texture,roughness:.65});tex.set(key,mat);
 // Front-facing images from the existing product catalog; fallback is a schematic front.
-if(d.image&&["assets/verkaufscontainer-stx-front.webp","assets/verkaufscontainer-ds9-front.webp"].includes(d.image))new T.TextureLoader().load(d.image,t=>{t.colorSpace=T.SRGBColorSpace;mat.map.dispose();mat.map=t;mat.needsUpdate=true;needsRender=true},undefined,()=>{});
+if(d.image&&["assets/verkaufscontainer-stx-front.webp","assets/verkaufscontainer-ds9-front.webp","barista-600-touch--product-image(2).jpg"].includes(d.image))new T.TextureLoader().load(d.image,t=>{t.colorSpace=T.SRGBColorSpace;if(d.image==="barista-600-touch--product-image(2).jpg"){t.repeat.set(.42,.865);t.offset.set(.247,.115);}mat.map.dispose();mat.map=t;mat.needsUpdate=true;needsRender=true},undefined,()=>{});
 return mat}
 function build(){if(!webgl)return;const p=last;scene.remove(group);group?.traverse(m=>{m.geometry?.dispose();if(m.isLineSegments)m.material.dispose()});group=new T.Group();scene.add(group);const frame=material(p.color),wall=material("#e3e3dd"),floor=material("#a7a5a0"),dark=material("#232b30"),glass=material("#9cc9d4",{transparent:true,opacity:.18,depthWrite:false}),lamp=material("#fff9e2",{emissive:"#fff2d6",emissiveIntensity:1.5});let tx=(p.l-p.L)/2,tz=(p.w-p.W)/2,base=(p.h-p.H)*.55,y0=base+p.H/2;
 mesh(group,p.l,base,p.w,0,base/2,0,frame);mesh(group,p.L,.025,p.W,0,base,0,floor);mesh(group,p.l,p.H,tz,0,y0,-p.w/2+tz/2,wall);
