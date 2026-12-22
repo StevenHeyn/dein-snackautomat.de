@@ -33,6 +33,7 @@
   }
   function summary() {
     const config = state();
+    if (window.containerDetailedPlan?.active()) return ["Verkaufscontainer – Projektanfrage", window.containerDetailedPlan.summary(), "Nutzung: " + byId("use").value, "Zahlung: " + byId("payment").value, "Standort: " + (clean(byId("location").value) || "Noch offen"), "Zeitraum: " + byId("timing").value, "Weitere Wünsche: " + (clean(byId("requirements").value) || "Keine")].join("\n");
     return [
       "Verkaufscontainer – Projektanfrage",
       "Nutzung: " + byId("use").value,
@@ -64,15 +65,16 @@
       ". Konzeptvorschau. Maße, Öffnung und Einbau werden im Angebot abgestimmt.";
     document.dispatchEvent(new CustomEvent("container-change", { detail: config }));
   }
-  document.querySelectorAll('#konfigurieren input, #konfigurieren select, #konfigurieren textarea').forEach(input => {
+  document.querySelectorAll('#cp-classic input, #cp-classic select, #container-config input, #container-config select, #container-config textarea').forEach(input => {
     input.addEventListener(input.type === "text" || input.tagName === "TEXTAREA" ? "input" : "change", update);
   });
   document.querySelectorAll('.swatch input').forEach(input => input.setAttribute("aria-label", input.value));
   byId("container-config").addEventListener("submit", event => {
     event.preventDefault();
+    if (window.containerDetailedPlan?.active() && !window.containerDetailedPlan.valid()) { document.getElementById("cp-warnings").scrollIntoView({block:"center"}); return; }
     const config = state();
     const target = new URL("kontakt.html?projektcheck=1&quelle=verkaufscontainer&thema=24%2F7-Kiosk", location.href);
-    target.searchParams.set("paket", config.layout + " · " + sizeLabel(config));
+    target.searchParams.set("paket", window.containerDetailedPlan?.active() ? "Individueller 3D-Container · " + window.containerDetailedPlan.label() : config.layout + " · " + sizeLabel(config));
     try {
       sessionStorage.setItem("dein-snackautomat.projektcheck-kontext", JSON.stringify({
         source: "container", summary: summary(), model: target.searchParams.get("paket"),
@@ -83,6 +85,6 @@
     }
     location.assign(target);
   });
-  window.containerConfiguration = { state, sizeLabel };
+  window.containerConfiguration = { state, sizeLabel, refresh: update };
   update();
 })();
