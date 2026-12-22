@@ -35,6 +35,10 @@ In Supabase unter **Authentication → URL Configuration** die Site URL auf `htt
 
 Für die Registrierung externer Adressen unter **Authentication → Emails → SMTP Settings** einen eigenen Mailversand einrichten. Den Versand und die Rückleitung mit einer externen Testadresse prüfen, bevor die Website auf das neue Projekt umgestellt wird.
 
+## Einkaufskontakte
+
+Die Kontaktseite wird unter `/einkaufskontakte.html` in `public.member_pages` gepflegt. Persönliche Kontaktdaten gehören nicht in die öffentlichen Dateien oder die Git-Historie.
+
 ## Newsletter für Mitglieder
 
 Das Datenbankschema steht in `mitglieder-newsletter.sql`. Die Edge Function
@@ -82,3 +86,15 @@ unabhängig verarbeitet.
 CCV veröffentlicht unter https://onlinepayments.ccvlab.eu/status/ Meldungen
 zum E-Commerce. Für CCV-Zahlungsterminals sowie Televend und Vendon wurde
 keine geeignete öffentliche Terminal-Statusquelle gefunden.
+
+## Renner & Penner
+
+`renner-penner.sql` legt das Schema `ranking_private` mit der Tabelle
+`machine_rankings` und der Funktion `ranking_private.publish(payload jsonb)` an.
+Die Funktion speichert pro Woche nur Platz und Einstufung je Produkt und Automat
+(keine Umsätze, keine Stückzahlen) und schreibt die fertige Seite nach
+`public.member_pages` unter `/renner-penner.html`. Der Trend vergleicht mit der
+Vorwoche. Die Funktion ist nur für die Service-Rolle aufrufbar.
+
+Eine geplante Aufgabe wertet jeden Montag die SenVend-Verkäufe der letzten
+90 Tage aus und ruft die Funktion mit dem neuen Ranking auf.
